@@ -1447,28 +1447,56 @@
         </main>
 
         <footer class="footer">
-            <div class="container">
-                <div class="copyright">
-                    © 2026 {{ site_settings.site_name }}<br>
-                    {{ site_settings.company_name|default:'ООО "ЭКСИНУС"' }}
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div class="copyright">
+            © 2026 {{ site_settings.site_name }}<br>
+            {{ site_settings.company_name|default:'ООО "ЭКСИНУС"' }}
+        </div>
+
+        <div class="footer-contacts">
+            {% if site_settings.phone %}
+                <div><i class="fas fa-phone"></i> {{ site_settings.phone }}</div>
+            {% endif %}
+            {% if site_settings.email %}
+                <div><i class="fas fa-envelope"></i> <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></div>
+            {% endif %}
+        </div>
+
+        {# ВИДЖЕТ ЯНДЕКСА #}
+        <div class="footer-yandex">
+            <a href="https://yandex.ru/navi/org/pro_instrument_ru/45425937865"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="display: inline-flex; align-items: center; gap: 12px; color: #ffffff; text-decoration: none; font-family: 'Roboto Condensed', Arial, sans-serif;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 26px; font-weight: 700; line-height: 1;">5,0</span>
+                    <div>
+                        <div class="d-none d-md-block" style="font-size: 12px; color: #cccccc; line-height: 1.2;">
+                            ВАШЕ ДОВЕРИЕ — НАША РЕПУТАЦИЯ!
+                        </div>
+                        <div style="color: #ffcc00; font-size: 14px; line-height: 1;">★★★★★</div>
+                        <div style="font-size: 12px; color: #aaaaaa; margin-top: 2px;">254 оценки · 128 отзывов</div>
+                        <div class="d-none d-md-block" style="font-size: 11px; color: #aaaaaa; margin: 0; line-height: 1.2;">
+                            Широкий выбор инструментов и профессиональные консультации
+                        </div>
+                    </div>
                 </div>
-                <div class="footer-contacts">
-                    {% if site_settings.phone %}
-                        <div><i class="fas fa-phone"></i> {{ site_settings.phone }}</div>
-                    {% endif %}
-                    {% if site_settings.email %}
-                        <div><i class="fas fa-envelope"></i> <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></div>
-                    {% endif %}
-                </div>
-                <div class="footer-links">
-                    <a href="{% url 'pages:page_detail' slug='offer' %}">Публичная оферта</a>
-                    <span style="margin: 0 8px; opacity: 0.5;">|</span>
-                    <a href="{% url 'pages:page_detail' slug='privacy' %}">Политика конфиденциальности</a>
-                    <span style="margin: 0 8px; opacity: 0.5;">|</span>
-                    <a href="{% url 'users:price_request' %}">Запросить цену</a>
-                </div>
-            </div>
-        </footer>
+                <span style="background: #d82a20; color: #ffffff; padding: 7px 14px; border-radius: 3px; font-size: 13px; font-weight: 700; text-transform: uppercase; white-space: nowrap;">
+                    Отзывы на Яндекс Картах ↗
+                </span>
+            </a>
+        </div>
+
+        <div class="footer-links">
+            <a href="{% url 'pages:page_detail' slug='offer' %}">Публичная оферта</a>
+            <span style="margin: 0 8px; opacity: 0.5;">|</span>
+            <a href="{% url 'pages:page_detail' slug='privacy' %}">Политика конфиденциальности</a>
+            <span style="margin: 0 8px; opacity: 0.5;">|</span>
+            <a href="{% url 'users:price_request' %}">Запросить цену</a>
+        </div>
+    </div>
+</footer>
+
 
         {# ===== МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ ===== #}
         <nav class="mobile-bottom-nav">
