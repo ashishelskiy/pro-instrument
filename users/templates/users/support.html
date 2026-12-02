@@ -11,25 +11,34 @@
     <div class="card-body">
 
         <p class="text-muted mb-4">
-            Если у вас есть вопросы или проблемы — напишите нам.
+            Если у вас есть вопросы, свяжитесь с нами.
         </p>
 
         <div class="mb-3">
-            <p class="mb-1">
-                <i class="fas fa-envelope text-danger me-2"></i>
-                <strong>Email:</strong>
-                <a href="mailto:support@pro-instrument.ru">support@pro-instrument.ru</a>
-            </p>
-            <p class="mb-1">
-                <i class="fas fa-phone text-danger me-2"></i>
-                <strong>Телефон:</strong>
-                <a href="tel:+70000000000">+7 (000) 000-00-00</a>
-            </p>
-            <p class="mb-1">
-                <i class="fas fa-clock text-danger me-2"></i>
-                <strong>Время работы:</strong>
-                Пн–Пт, 9:00–18:00
-            </p>
+            {% if site_settings.phone %}
+                <p class="mb-2">
+                    <i class="fas fa-phone me-2 text-danger"></i>
+                    <a href="tel:{{ site_settings.phone }}" class="text-dark text-decoration-none">
+                        {{ site_settings.phone }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if site_settings.email %}
+                <p class="mb-2">
+                    <i class="fas fa-envelope me-2 text-danger"></i>
+                    <a href="mailto:{{ site_settings.email }}" class="text-dark text-decoration-none">
+                        {{ site_settings.email }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if site_settings.work_hours %}
+                <p class="mb-0">
+                    <i class="fas fa-clock me-2 text-danger"></i>
+                    {{ site_settings.work_hours }}
+                </p>
+            {% endif %}
         </div>
 
     </div>
