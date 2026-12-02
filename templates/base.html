@@ -1451,6 +1451,12 @@
         <div class="copyright">
             © 2026 {{ site_settings.site_name }}<br>
             {{ site_settings.company_name|default:'ООО "ЭКСИНУС"' }}
+            {% if site_settings.show_requisites_in_footer %}
+                <div style="font-size: 13px; color: #aaa; margin-top: 4px;">
+                    {% if site_settings.inn %}ИНН {{ site_settings.inn }}{% endif %}
+                    {% if site_settings.kpp %} · КПП {{ site_settings.kpp }}{% endif %}
+                </div>
+            {% endif %}
         </div>
 
         <div class="footer-contacts">

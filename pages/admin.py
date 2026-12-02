@@ -70,7 +70,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             'fields': ('phone', 'email', 'admin_email', 'address', 'work_hours')
         }),
         ('Реквизиты', {
-            'fields': ('company_name', 'inn', 'ogrn', 'kpp'),
+            'fields': ('company_name', 'inn', 'ogrn', 'kpp', 'show_requisites_in_footer'),
             'classes': ('collapse',),
         }),
         ('Соцсети', {

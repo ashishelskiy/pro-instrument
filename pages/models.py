@@ -126,6 +126,12 @@ class SiteSettings(models.Model):
     ogrn = models.CharField('ОГРН', max_length=15, blank=True)
     kpp = models.CharField('КПП', max_length=9, blank=True)
 
+    show_requisites_in_footer = models.BooleanField(
+        'Показывать ИНН и КПП в футере',
+        default=False,
+        help_text='Если включено, ИНН и КПП будут выводиться в подвале сайта.'
+    )
+
     # Соцсети
     vk_url = models.URLField('ВКонтакте', blank=True)
     telegram_url = models.URLField('Telegram', blank=True)
