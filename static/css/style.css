@@ -1413,59 +1413,64 @@ main {
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    background-color: #f8f9fa;
+}
+
+#bannerCarousel .carousel-item {
+    transition: transform 0.28s ease-out;
 }
 
 #bannerCarousel .carousel-item img {
+    display: block;
     width: 100%;
-    height: 450px;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
 }
 
 #bannerCarousel .carousel-control-prev,
 #bannerCarousel .carousel-control-next {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(0,0,0,0.4);
+    background: #ffffff;
     border-radius: 50%;
-    opacity: 0;
-    transition: all 0.3s ease;
-}
-
-#bannerCarousel:hover .carousel-control-prev,
-#bannerCarousel:hover .carousel-control-next {
-    opacity: 1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    opacity: 0.9;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 #bannerCarousel .carousel-control-prev:hover,
 #bannerCarousel .carousel-control-next:hover {
-    background: rgba(189, 0, 0, 0.8);
-}
-
-#bannerCarousel .carousel-control-prev {
-    left: 20px;
-}
-
-#bannerCarousel .carousel-control-next {
-    right: 20px;
+    background: #ffffff;
+    opacity: 1;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    transform: translateY(-50%) scale(1.05);
 }
 
 #bannerCarousel .carousel-control-prev-icon,
 #bannerCarousel .carousel-control-next-icon {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
+    filter: invert(1) grayscale(100%) brightness(20%);
+}
+
+#bannerCarousel .carousel-control-prev {
+    left: 16px;
+}
+
+#bannerCarousel .carousel-control-next {
+    right: 16px;
 }
 
 #bannerCarousel .carousel-caption {
-    background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
-    padding: 30px 20px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent);
+    padding: 30px 20px 30px 40px;
     bottom: 0;
     left: 0;
     right: 0;
     text-align: left;
-    padding-left: 40px;
 }
 
 #bannerCarousel .carousel-caption h5 {
@@ -1480,38 +1485,37 @@ main {
     margin-bottom: 0;
 }
 
-/* Адаптивность */
-@media (max-width: 1200px) {
-    #bannerCarousel .carousel-item img {
-        height: 350px;
-    }
-}
-
-@media (max-width: 768px) {
+/* Планшеты (включая iPad Pro 1024px) и телефоны */
+@media (max-width: 1199.98px) {
     #bannerCarousel {
-        margin-left: -12px;
-        margin-right: -12px;
-
+        border-radius: 8px;
+        margin-bottom: 16px;
     }
 
-    #bannerCarousel .carousel-item img {
-        height: auto;
-        aspect-ratio: 4 / 3;
+    #bannerCarousel .carousel-caption {
+        padding: 14px 16px;
     }
 
     #bannerCarousel .carousel-caption h5 {
-        font-size: 18px;
+        font-size: 16px;
+        margin-bottom: 0;
     }
 
-    #bannerCarousel .carousel-caption p {
-        font-size: 13px;
+    /* Скрываем ВСЁ внутри подписи, кроме заголовка h5 */
+    #bannerCarousel .carousel-caption > *:not(h5) {
+        display: none !important;
     }
 
     #bannerCarousel .carousel-control-prev,
     #bannerCarousel .carousel-control-next {
-        width: 32px;
-        height: 32px;
-        opacity: 1;
+        width: 34px;
+        height: 34px;
+    }
+
+    #bannerCarousel .carousel-control-prev-icon,
+    #bannerCarousel .carousel-control-next-icon {
+        width: 16px;
+        height: 16px;
     }
 
     #bannerCarousel .carousel-control-prev {
@@ -1521,32 +1525,28 @@ main {
     #bannerCarousel .carousel-control-next {
         right: 10px;
     }
+
     #bannerCarousel .carousel-indicators {
         display: none;
     }
 }
 
-@media (max-width: 576px) {
-    #bannerCarousel .carousel-item img {
-        height: auto;
-        aspect-ratio: 4 / 3;
+/* Смартфоны */
+@media (max-width: 768px) {
+    #bannerCarousel .carousel-caption {
+        padding: 10px 14px;
     }
 
     #bannerCarousel .carousel-caption h5 {
-        font-size: 14px;
+        font-size: 13px;
     }
 
-    #bannerCarousel .carousel-caption p {
-        font-size: 11px;
-    }
-
-    #bannerCarousel .carousel-caption {
-        padding: 15px 15px 15px 20px;
-    }
-    #bannerCarousel .carousel-indicators {
+    #bannerCarousel .carousel-control-prev,
+    #bannerCarousel .carousel-control-next {
         display: none;
     }
 }
+
 
 /* =========================================
    BENTO КАТЕГОРИИ
@@ -2087,7 +2087,6 @@ main {
     }
 }
 
-
 /* ============================================================
    КАТЕГОРИИ: ГОРИЗОНТАЛЬНАЯ СКРОЛЛ-ЛЕНТА НА МОБИЛЬНЫХ
    ============================================================ */
@@ -2097,8 +2096,8 @@ main {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    padding: 0 12px 8px;
-    margin: 0 -12px;
+    padding: 0 0 8px;
+    margin: 0;
     scrollbar-width: none;
 }
 
@@ -2122,8 +2121,8 @@ main {
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
-        padding: 0 12px 8px;
-        margin: 0 -12px;
+        padding: 0 0 8px;
+        margin: 0 0;
         scrollbar-width: none;
     }
     .categories-scroll::-webkit-scrollbar { display: none; }
