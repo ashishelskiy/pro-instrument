@@ -1,32 +1,39 @@
 # users/views.py
-import os
+import json
+import logging
 import mimetypes
-from django.core.mail import send_mail, EmailMultiAlternatives
-from django.template.loader import render_to_string
+import os
+
+import httpx
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
-from django.contrib import messages
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic import (
-    DetailView, UpdateView, TemplateView, CreateView, ListView, DeleteView,
+    CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView,
+)
+
+from catalog.views import convert_layout
+from .forms import (
+    CustomUserCreationForm, OrganizationForm, PriceRequestForm,
+    StockNotificationForm, UserProfileForm,
 )
 from .models import (
-    User, Organization, Favorite, StockNotification,
-    PriceRequest, ViewedProduct, Comparison,
+    Comparison, Favorite, Organization, PriceRequest,
+    StockNotification, User, ViewedProduct,
 )
-from .forms import (
-    CustomUserCreationForm, UserProfileForm, OrganizationForm,
-    StockNotificationForm, PriceRequestForm,
-)
-from catalog.views import convert_layout
+
 
 # ============================================================
 # ХЕЛПЕР: безопасный возврат на ту же страницу
@@ -828,3 +835,113 @@ class InvoicesView(LoginRequiredMixin, ListView):
             ctx['selected_org_label'] = short(selected.name) if selected else 'Все счета'
 
         return ctx
+
+
+logger = logging.getLogger(__name__)
+
+DADATA_PARTY_URL = 'https://suggestions.' + 'dadata.ru/suggestions/api/4_1/rs/suggest/party'
+DADATA_BANK_URL = 'https://suggestions.' + 'dadata.ru/suggestions/api/4_1/rs/suggest/bank'
+
+
+def _query_dadata(url, query, count=6):
+    if not settings.DADATA_API_KEY:
+        logger.warning('DADATA_API_KEY не задан в настройках')
+        return {'suggestions': []}, 200
+
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.post(
+                url,
+                json={'query': query, 'count': count},
+                headers={
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Authorization': f'Token {settings.DADATA_API_KEY}',
+                },
+            )
+            if resp.status_code != 200:
+                logger.error('DaData HTTP %s: %s', resp.status_code, resp.text)
+                return {'suggestions': []}, resp.status_code
+
+            return resp.json(), 200
+    except Exception as exc:
+        logger.error('DaData request error: %r', exc)
+        return {'suggestions': []}, 502
+
+
+# @login_required
+# @require_POST
+# def dadata_suggest_party(request):
+#     """Подсказки по организациям и ИП (по названию или ИНН)."""
+#     try:
+#         data = json.loads(request.body)
+#         query = data.get('query', '').strip()
+#     except json.JSONDecodeError:
+#         return JsonResponse({'suggestions': []}, status=400)
+#
+#     if len(query) < 2:
+#         return JsonResponse({'suggestions': []})
+#
+#     payload, status_code = _query_dadata(DADATA_PARTY_URL, query, count=6)
+#     return JsonResponse(payload, status=status_code)
+
+
+@login_required
+@require_POST
+def dadata_suggest_party(request):
+    """Подсказки по организациям и ИП (с фильтрацией по выбранному типу)."""
+    try:
+        data = json.loads(request.body)
+        query = data.get('query', '').strip()
+        org_type = data.get('org_type', '').strip()  # 'ooo' или 'ip'
+    except json.JSONDecodeError:
+        return JsonResponse({'suggestions': []}, status=400)
+
+    if len(query) < 2:
+        return JsonResponse({'suggestions': []})
+
+    dadata_payload = {'query': query, 'count': 6}
+    if org_type == 'ip':
+        dadata_payload['type'] = 'INDIVIDUAL'
+    elif org_type == 'ooo':
+        dadata_payload['type'] = 'LEGAL'
+
+    if not settings.DADATA_API_KEY:
+        return JsonResponse({'suggestions': []})
+
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.post(
+                DADATA_PARTY_URL,
+                json=dadata_payload,
+                headers={
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Authorization': f'Token {settings.DADATA_API_KEY}',
+                },
+            )
+            if resp.status_code != 200:
+                logger.error('DaData HTTP %s: %s', resp.status_code, resp.text)
+                return JsonResponse({'suggestions': []}, status=resp.status_code)
+
+            return JsonResponse(resp.json())
+    except Exception as exc:
+        logger.error('DaData request error: %r', exc)
+        return JsonResponse({'suggestions': [], 'error': str(exc)}, status=502)
+
+
+@login_required
+@require_POST
+def dadata_suggest_bank(request):
+    """Подсказки по банкам (по БИК или названию) — заполняет банк и корр. счёт."""
+    try:
+        data = json.loads(request.body)
+        query = data.get('query', '').strip()
+    except json.JSONDecodeError:
+        return JsonResponse({'suggestions': []}, status=400)
+
+    if len(query) < 3:
+        return JsonResponse({'suggestions': []})
+
+    payload, status_code = _query_dadata(DADATA_BANK_URL, query, count=5)
+    return JsonResponse(payload, status=status_code)

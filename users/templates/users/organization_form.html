@@ -1,16 +1,19 @@
 {% extends 'users/base_cabinet.html' %}
 {% load static %}
 
-{% block title %}{{ title }} - PRO-инструмент{% endblock %}
+{% block title %}{{ title }} - ПРО-инструмент{% endblock %}
 
 {% block cabinet_content %}
-<div class="card">
+<div class="card overflow-visible">
     <div class="card-header border-0 bg-white">
         <h5 class="mb-0">{{ title }}</h5>
     </div>
     <div class="card-body">
 
-        <form method="post">
+        <form method="post"
+              data-party-url="{% url 'users:dadata_suggest_party' %}"
+              data-bank-url="{% url 'users:dadata_suggest_bank' %}">
+
             {% csrf_token %}
 
             {% if form.non_field_errors %}
@@ -147,19 +150,5 @@
 
     </div>
 </div>
-
-<script>
-    // При смене типа организации — перезагружаем форму с новым org_type.
-    // Это позволяет серверу перерисовать поля (КПП и Директор — только для ООО).
-    document.addEventListener('DOMContentLoaded', function () {
-        var orgType = document.getElementById('{{ form.org_type.id_for_label }}');
-        if (!orgType) return;
-
-        orgType.addEventListener('change', function () {
-            var url = new URL(window.location.href);
-            url.searchParams.set('org_type', this.value);
-            window.location.href = url.toString();
-        });
-    });
-</script>
+<script src="{% static 'users/js/dadata_org.js' %}" defer></script>
 {% endblock %}

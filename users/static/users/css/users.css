@@ -164,3 +164,48 @@ button.action-link:hover i {
     }
 }
 
+/* ============================================================
+   dadata
+   ============================================================ */
+.dadata-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 1000;
+    max-height: 260px;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 0;
+    list-style: none;
+}
+.dadata-dropdown li {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+}
+.dadata-dropdown li:last-child { border-bottom: none; }
+.dadata-dropdown li:hover { background: #f8fafc; }
+.dadata-dropdown .sub { display: block; font-size: 12px; color: #6b7280; }
+
+
+/* ============================================================
+   Адаптивность
+   ============================================================ */
+@media (max-width: 768px) {
+    .dadata-dropdown {
+        max-height: 180px;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dadata-dropdown li {
+        padding: 10px 12px; /* чуть крупнее зона нажатия для пальца */
+        word-break: break-word;
+    }
+}

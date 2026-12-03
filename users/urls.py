@@ -17,6 +17,7 @@ from .views import (
     StockNotificationsView,
     PriceRequestView, PriceRequestSuccessView,
     comparison_add, comparison_remove, comparison_clear, ComparisonView,
+    dadata_suggest_party, dadata_suggest_bank
 )
 
 app_name = 'users'
@@ -107,4 +108,7 @@ urlpatterns = [
     path('comparison/add/<str:product_id>/', comparison_add, name='comparison_add'),
     path('comparison/remove/<str:product_id>/', comparison_remove, name='comparison_remove'),
     path('comparison/clear/', comparison_clear, name='comparison_clear'),
+    path('api/dadata/party/', dadata_suggest_party, name='dadata_suggest_party'),
+    path('api/dadata/bank/', dadata_suggest_bank, name='dadata_suggest_bank'),
+
 ]
