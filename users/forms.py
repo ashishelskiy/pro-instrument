@@ -2,13 +2,14 @@
 import os
 from django.core.exceptions import ValidationError
 from django import forms
+from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.utils import timezone
 from .models import User, Organization, Favorite, StockNotification, PriceRequest
 
 
 class CustomUserCreationForm(UserCreationForm):
-    """Форма регистрации с дополнительными полями: email, phone, согласие на ПД."""
+    """Форма регистрации без username: email, phone, согласие на ПД."""
     email = forms.EmailField(required=True, label='Email')
     phone = forms.CharField(max_length=20, required=False, label='Телефон')
 
@@ -22,21 +23,59 @@ class CustomUserCreationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'phone', 'password1', 'password2')
+        fields = ('email', 'phone', 'password1', 'password2')
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if User.objects.filter(email=email).exists():
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует')
         return email
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        email = self.cleaned_data['email']
+        user.email = email
+        user.username = email  # Заполняем скрытый username для совместимости с Django
         user.agree_to_terms = self.cleaned_data['agree_to_terms']
         user.agreed_at = timezone.now()
         if commit:
             user.save()
         return user
+
+
+class EmailLoginForm(forms.Form):
+    """Форма входа только по Email и паролю (пускает и старых, и новых пользователей)."""
+    email = forms.EmailField(label='Email')
+    password = forms.CharField(label='Пароль', widget=forms.PasswordInput)
+
+    def __init__(self, request=None, *args, **kwargs):
+        self.request = request
+        self.user_cache = None
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        email = self.cleaned_data.get('email', '').strip()
+        password = self.cleaned_data.get('password')
+
+        if email and password:
+            # Находим пользователя по email (даже если он регистрировался давно со старым username)
+            user_obj = User.objects.filter(email__iexact=email).first()
+            if user_obj:
+                self.user_cache = authenticate(
+                    self.request,
+                    username=user_obj.username,
+                    password=password
+                )
+
+            if self.user_cache is None:
+                raise forms.ValidationError('Неправильный email или пароль.')
+            elif not self.user_cache.is_active:
+                raise forms.ValidationError('Этот аккаунт заблокирован.')
+
+        return self.cleaned_data
+
+    def get_user(self):
+        return self.user_cache
 
 
 class UserProfileForm(forms.ModelForm):
@@ -62,10 +101,17 @@ class UserProfileForm(forms.ModelForm):
         }
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if email and User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if email and User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует')
         return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = user.email  # Синхронизируем username при смене почты в профиле
+        if commit:
+            user.save()
+        return user
 
 
 class OrganizationForm(forms.ModelForm):

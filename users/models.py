@@ -16,6 +16,7 @@ def price_request_upload_to(instance, filename):
 
 
 class User(AbstractUser):
+    email = models.EmailField('Email', unique=True)
     phone = models.CharField(max_length=20, blank=True, null=True, verbose_name='Телефон')
 
     GENDER_CHOICES = (
@@ -32,11 +33,11 @@ class User(AbstractUser):
     agreed_at = models.DateTimeField('Дата согласия', null=True, blank=True)
 
     def __str__(self):
-        return self.email or self.username
+        return self.email
 
     def get_full_name(self):
         parts = [self.last_name, self.first_name, self.middle_name]
-        return ' '.join(p for p in parts if p).strip() or self.username
+        return ' '.join(p for p in parts if p).strip() or self.email
 
     @property
     def default_organization(self):
@@ -51,7 +52,7 @@ class User(AbstractUser):
             return first
         if last:
             return last
-        return self.username
+        return self.email
 
     def get_header_name(self):
         org = self.default_organization

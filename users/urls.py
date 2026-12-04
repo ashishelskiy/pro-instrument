@@ -2,6 +2,7 @@
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import LoginView, LogoutView
+from .forms import EmailLoginForm
 from .views import (
     RegisterView,
     ProfileView, ProfileEditView,
@@ -27,6 +28,7 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(
         template_name='registration/login.html',
+        authentication_form=EmailLoginForm,
         redirect_authenticated_user=True,
     ), name='login'),
     path('logout/', LogoutView.as_view(next_page='/'), name='logout'),
