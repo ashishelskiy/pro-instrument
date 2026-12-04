@@ -1424,7 +1424,7 @@
         {% endif %}
 
 
-        {% if request.resolver_match.app_name == 'users' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' %}
+        {% if request.resolver_match.app_name == 'users' and request.resolver_match.url_name not in 'login,register,password_reset,password_reset_done,password_reset_confirm,password_reset_complete' %}
             <main class="site-main-bg">
         {% else %}
             <main>
