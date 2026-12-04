@@ -4,115 +4,87 @@
 {% block title %}Мои организации - PRO-инструмент{% endblock %}
 
 {% block cabinet_content %}
-
-<div class="card">
-    <div class="card-header border-0 bg-white">
-        <h5 class="mb-0">Мои организации</h5>
-    </div>
-    <div class="card-body">
-
-        <div class="mb-3">
-            <a href="{% url 'users:organization_add' %}" class="btn btn-outline-secondary text-decoration-none">
-                <i class="fas fa-plus"></i> Добавить организацию
+<div class="card shadow-sm border-0">
+    <div class="card-body px-0 py-3 p-lg-4">
+        {# Шапка в точности как в «Моём кабинете» + компактная кнопка добавления справа #}
+        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+            <h5 class="mb-0 fw-bold">Мои организации</h5>
+            <a href="{% url 'users:organization_add' %}"
+               class="btn btn-sm fw-medium px-3 text-decoration-none d-inline-flex align-items-center justify-content-center"
+               style="background-color: #6c757d; color: #fff; min-height: 34px; height: 34px;">
+                <span class="d-sm-none fs-5 lh-1">+</span>
+                <span class="d-none d-sm-inline">+ Добавить организацию</span>
             </a>
         </div>
 
+
         {% if organizations %}
-            {% for org in organizations %}
-                <div class="card mb-3 org-card {% if org.is_default %}org-card--default{% endif %}">
-                    <div class="card-body">
-
-                        <div class="org-card__head">
+            <div class="d-flex flex-column gap-3 w-100">
+                {% for org in organizations %}
+                    <div class="w-100 border rounded-3 p-3 {% if org.is_default %}border-secondary-subtle bg-light{% else %}bg-white{% endif %}">
+                        {# Верх карточки: название, реквизиты и статус «Основная» справа #}
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                             <div>
-                                <h5 class="org-card__name">
-                                    <span class="badge bg-secondary me-1">
-                                        {% if org.is_ip %}ИП{% else %}ООО{% endif %}
-                                    </span>
+                                <div class="fw-bold text-dark">
                                     {{ org.name }}
-                                </h5>
-                                <p class="org-card__requisites">
-                                    ИНН {{ org.inn }}
-                                    {% if org.kpp %} · КПП {{ org.kpp }}{% endif %}
-                                </p>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    ИНН {{ org.inn }}{% if org.kpp %} · КПП {{ org.kpp }}{% endif %}
+                                </div>
                             </div>
 
-                            <div class="dropdown">
-                                <button class="org-card__menu-btn"
-                                        type="button"
-                                        data-bs-toggle="dropdown"
-                                        aria-expanded="false"
-                                        title="Действия">
-                                    <i class="fas fa-ellipsis-vertical"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a class="dropdown-item"
-                                           href="{% url 'users:organization_edit' org.pk %}">
-                                            <i class="fas fa-edit me-2"></i> Редактировать
-                                        </a>
-                                    </li>
-
-                                    {% if not org.is_default %}
-                                        <li>
-                                            <form method="post"
-                                                  action="{% url 'users:organization_set_default' org.pk %}">
-                                                {% csrf_token %}
-                                                <button type="submit" class="dropdown-item">
-                                                    <i class="fas fa-star me-2"></i> Сделать основной
-                                                </button>
-                                            </form>
-                                        </li>
-                                    {% endif %}
-
-                                    <li><hr class="dropdown-divider"></li>
-
-                                    <li>
-                                        <a class="dropdown-item text-danger"
-                                           href="{% url 'users:organization_delete' org.pk %}">
-                                            <i class="fas fa-trash me-2"></i> Удалить
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        {% if org.is_default %}
-                            <div>
-                                <span class="org-card__badge">Основная</span>
-                            </div>
-                        {% endif %}
-
-                        <div>
                             {% if org.is_default %}
-                                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>
-                                    <i class="fas fa-check me-1"></i> Выбрана
-                                </button>
-                            {% else %}
-                                <form method="post"
-                                      action="{% url 'users:organization_set_default' org.pk %}"
-                                      class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="fas fa-check me-1"></i> Выбрать организацию
-                                    </button>
-                                </form>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle fw-normal flex-shrink-0 py-1 px-2">
+                                    Основная
+                                </span>
                             {% endif %}
                         </div>
 
+                        {# Нижний ряд: спокойные кнопки в стиле «Моего кабинета» #}
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                {% if not org.is_default %}
+                                    <form method="post" action="{% url 'users:organization_set_default' org.pk %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-light border-0 btn-sm px-3 text-dark"
+                                                style="background-color: #f1f3f5; min-height: 34px;">
+                                            Сделать основной
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <a href="{% url 'users:organization_edit' org.pk %}"
+                                   class="btn btn-light border-0 btn-sm px-3 text-dark text-decoration-none d-inline-flex align-items-center"
+                                   style="background-color: #f1f3f5; min-height: 34px;">
+                                    Редактировать
+                                </a>
+                            </div>
+
+                            <form method="post" action="{% url 'users:organization_delete' org.pk %}"
+                                  class="m-0"
+                                  onsubmit="return confirm('Удалить организацию?');">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-link p-0 text-danger text-decoration-none small"
+                                        style="min-height: auto;">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
         {% else %}
-            <div class="text-center py-5">
-                <i class="fas fa-building fa-4x mb-3" style="color: #dee2e6;"></i>
+            <div class="text-center py-4 py-lg-5">
                 <p class="text-muted mb-3">У вас пока нет добавленных организаций</p>
-                <a href="{% url 'users:organization_add' %}" class="btn btn-outline-secondary">
-                    <i class="fas fa-plus"></i> Добавить первую организацию
+                <a href="{% url 'users:organization_add' %}"
+                   class="btn fw-medium px-4 text-decoration-none"
+                   style="background-color: #d82a20; color: #fff;">
+                    Добавить организацию
                 </a>
             </div>
         {% endif %}
-
     </div>
 </div>
-
 {% endblock %}

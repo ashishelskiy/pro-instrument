@@ -1,206 +1,209 @@
-<!-- users/templates/users/base_cabinet.html -->
 {% extends 'base.html' %}
 {% load static %}
 
 {% block content %}
-
-<div class="container-fluid">
-    <div class="row">
-
-        <!-- ===== ЛЕВОЕ МЕНЮ ===== -->
-        <div class="col-lg-3 col-md-4">
-
-            {# Кнопка-бургер для мобильных #}
-            <button type="button"
-                    class="cabinet-menu-toggle"
-                    onclick="toggleCabinetMenu()"
-                    aria-expanded="false">
-                <span><i class="fas fa-bars me-2"></i>Меню кабинета</span>
-                <i class="fas fa-chevron-down cabinet-menu-toggle__caret"></i>
-            </button>
-
-            {# Сам сайдбар #}
-            <div class="cabinet-sidebar" id="cabinetSidebar">
-                <div class="card">
-                    <div class="card-body p-2">
-                        <div class="list-group list-group-flush">
-                            <a href="{% url 'users:profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                                Мой кабинет
-                            </a>
-                            <a href="{% url 'users:orders' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
-                                Мои заказы
-                            </a>
-                            <a href="{% url 'users:invoices' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'invoices' %}active{% endif %}">
-                                Мои счета
-                            </a>
-                            <a href="{% url 'users:order_documents' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'order_documents' %}active{% endif %}">
-                                Документы по заказам
-                            </a>
-                            <a href="{% url 'users:purchase_history' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'purchase_history' %}active{% endif %}">
-                                История покупок
-                            </a>
-                            <a href="{% url 'users:profile_edit' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
-                                Личные данные
-                            </a>
-                            <a href="{% url 'users:organizations' %}" class="list-group-item list-group-item-action {% if 'organization' in request.resolver_match.url_name %}active{% endif %}">
-                                Мои организации
-                            </a>
-                            <a href="{% url 'users:viewed' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'viewed' %}active{% endif %}">
-                                Просмотренные
-                            </a>
-                            <a href="{% url 'users:stock_notifications' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'stock_notifications' %}active{% endif %}">
-                                Ожидаемые товары
-                            </a>
-                            <a href="{% url 'users:support' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'support' %}active{% endif %}">
-                                Поддержка
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
-        <div class="col-lg-9 col-md-8">
-            {% block cabinet_content %}
-            {% endblock %}
-        </div>
-    </div>
-</div>
-
 <style>
-/* ============================================================
-   МЕНЮ КАБИНЕТА — БЕЗ ЛИНИЙ И БЕЗ ФОНА, КРАСНЫЙ rgb(214, 0, 0)
-   ============================================================ */
-.cabinet-sidebar .list-group {
-    gap: 2px;
-    display: flex;
-    flex-direction: column;
-}
-
-.cabinet-sidebar .list-group-item {
-    border: none;
-    border-radius: 0;
-    padding: 10px 14px;
-    font-size: 14px;
-    color: #333;
-    background: transparent;
-    transition: color 0.15s;
-}
-
-.cabinet-sidebar .list-group-item:hover {
-    background: transparent;
-    color: rgb(214, 0, 0);
-    text-decoration: none;
-}
-
-.cabinet-sidebar .list-group-item.active {
-    background: transparent;
-    color: rgb(214, 0, 0);
-    font-weight: 500;
-    border: none;
-}
-
-.cabinet-sidebar .list-group-item.active:hover {
-    background: transparent;
-    color: rgb(214, 0, 0);
-}
-
-@media (max-width: 768px) {
-    .cabinet-sidebar .list-group-item {
-        border: none;
-        border-radius: 0;
-        margin-bottom: 2px;
-        padding: 10px 14px;
-        background: transparent;
-    }
-}
-    /* «Мой кабинет» — отделить от остальных отступом */
-    .cabinet-sidebar .list-group-item:first-child {
-        margin-bottom: 7px;
-    }
-    /* ============================================================
-       КНОПКА-БУРГЕР КАБИНЕТА
-       ============================================================ */
-    .cabinet-menu-toggle {
-        display: none; /* скрыта на десктопе */
-    }
-
-    /* ============================================================
-       МОБИЛЬНАЯ ВЕРСИЯ КАБИНЕТА
-       ============================================================ */
-    @media (max-width: 768px) {
-
-        /* Показываем кнопку */
-        .cabinet-menu-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            padding: 12px 16px;
-            background: #fff;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: 600;
-            color: #333;
-            cursor: pointer;
-            margin-bottom: 10px;
-            touch-action: manipulation;
-            transition: background 0.15s;
-        }
-
-        .cabinet-menu-toggle:hover {
-            background: #f8f9fa;
-        }
-
-        .cabinet-menu-toggle__caret {
-            transition: transform 0.2s;
-            color: #999;
-            font-size: 12px;
-        }
-
-        .cabinet-menu-toggle.is-open .cabinet-menu-toggle__caret {
-            transform: rotate(180deg);
-        }
-
-        /* Сайдбар скрыт по умолчанию */
+    /* Стили меню для компьютера (от 992px) */
+    @media (min-width: 992px) {
         .cabinet-sidebar {
-            display: none;
-            margin-bottom: 15px;
+            background: #fff;
+            border-radius: 0.375rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            padding: 0.75rem 0;
         }
-
-        .cabinet-sidebar.is-open {
+        .cabinet-nav-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .cabinet-nav-link {
             display: block;
+            padding: 0.55rem 1.25rem;
+            color: #212529;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .cabinet-nav-link:hover {
+            background-color: #f8f9fa;
+            color: #d82a20;
+        }
+        .cabinet-nav-link.active {
+            color: #d82a20;
+            font-weight: 600;
+            background-color: #fff5f5;
+            border-left: 3px solid #d82a20;
+        }
+        .cabinet-logout-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 0.55rem 1.25rem;
+            color: #6c757d;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .cabinet-logout-btn:hover {
+            color: #212529;
+            background-color: #f8f9fa;
+        }
+    }
+
+    /* Компактная горизонтальная лента для телефонов и планшетов (до 991px) */
+    @media (max-width: 991.98px) {
+        body, main, .main-content {
+            background-color: #ffffff !important;
+        }
+        .col-lg-9 > .card {
+            box-shadow: none !important;
+        }
+        .col-lg-9 > .card > .card-body {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        .cabinet-nav-list {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 2px;
+            margin-bottom: 0;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .cabinet-nav-list::-webkit-scrollbar {
+            display: none;
+        }
+        .cabinet-nav-link,
+        .cabinet-logout-btn {
+            white-space: nowrap;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            color: #212529;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .cabinet-logout-btn {
+            display: none; /* Прячем из конца ленты на телефоне, чтобы не скроллить */
+        }
+        .cabinet-nav-link.active {
+            background-color: #d82a20;
+            border-color: #d82a20;
+            color: #fff;
+            font-weight: 500;
+        }
+        .cabinet-logout-btn {
+            color: #6c757d;
+        }
+        .cabinet-divider {
+            display: none;
+        }
+        .form-floating > .form-control {
+            height: 50px !important;
+            min-height: 50px !important;
+            padding-top: 1.25rem !important;
+            padding-bottom: 0.35rem !important;
+        }
+        .form-floating > label {
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.75rem !important;
         }
 
-        /* List-group внутри сайдбара — компактнее */
-        .cabinet-sidebar .list-group-item {
-            padding: 10px 14px;
-            font-size: 14px;
-            border-radius: 4px !important;
-            margin-bottom: 2px;
-            border: 1px solid #e9ecef;
+        /* Чуть крупнее подписи над полями */
+        .card-body .form-label {
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
         }
-
-        /* Убираем лишние отступы у колонок */
-        .container-fluid > .row > [class*="col-"] {
-            padding-left: 10px;
-            padding-right: 10px;
+        /* Удобная высота кнопок внутри карточек */
+        .card-body .btn {
+            padding: 0.6rem 1.1rem;
+            font-size: 0.95rem;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 </style>
 
-<script>
-    // Мобильное меню кабинета
-    function toggleCabinetMenu() {
-        const sidebar = document.getElementById('cabinetSidebar');
-        const btn = document.querySelector('.cabinet-menu-toggle');
-        if (!sidebar || !btn) return;
-        sidebar.classList.toggle('is-open');
-        btn.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', sidebar.classList.contains('is-open'));
-    }
-</script>
+<div class="row g-2 g-lg-4 mt-0 mt-lg-2">
+    {# Навигация кабинета #}
+    <div class="col-lg-3">
+        <div class="cabinet-sidebar">
+            <nav class="cabinet-nav-list">
+                <a href="{% url 'users:profile' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'password_change' %}active{% endif %}">
+                    Мой кабинет
+                </a>
+                <a href="{% url 'users:organizations' %}"
+                   class="cabinet-nav-link {% if 'organization' in request.resolver_match.url_name %}active{% endif %}">
+                    Мои организации
+                </a>
+                <a href="{% url 'users:orders' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+                    Мои заказы
+                </a>
+                <a href="{% url 'users:invoices' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'invoices' %}active{% endif %}">
+                    Мои счета
+                </a>
+<!--                <a href="{% url 'users:order_documents' %}"-->
+<!--                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'order_documents' %}active{% endif %}">-->
+<!--                    Документы по заказам-->
+<!--                </a>-->
+                <a href="{% url 'users:purchase_history' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'purchase_history' %}active{% endif %}">
+                    История покупок
+                </a>
+                 <a href="{% url 'users:profile_edit' %}" class="cabinet-nav-link {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+                    Личные данные
+                </a>
+                <a href="{% url 'users:viewed' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'viewed' %}active{% endif %}">
+                    Просмотренные
+                </a>
+                <a href="{% url 'users:stock_notifications' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'stock_notifications' %}active{% endif %}">
+                    Ожидаемые товары
+                </a>
+                <a href="{% url 'users:support' %}"
+                   class="cabinet-nav-link {% if request.resolver_match.url_name == 'support' %}active{% endif %}">
+                    Поддержка
+                </a>
 
+                <hr class="my-2 text-muted opacity-25 cabinet-divider">
+
+                <form method="post" action="{% url 'users:logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="cabinet-logout-btn">
+                        Выйти
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </div>
+
+    {# Контент выбранного раздела #}
+    <div class="col-lg-9">
+        {% block cabinet_content %}{% endblock %}
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const navList = document.querySelector('.cabinet-nav-list');
+        const activeLink = navList ? navList.querySelector('.cabinet-nav-link.active') : null;
+
+        if (navList && activeLink && window.innerWidth < 992) {
+            const scrollLeft = activeLink.offsetLeft - (navList.clientWidth / 2) + (activeLink.clientWidth / 2);
+            navList.scrollTo({
+                left: Math.max(0, scrollLeft),
+                behavior: 'instant'
+            });
+        }
+    });
+</script>
 {% endblock %}

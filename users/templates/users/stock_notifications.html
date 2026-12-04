@@ -4,84 +4,48 @@
 {% block title %}Ожидаемые товары - PRO-инструмент{% endblock %}
 
 {% block cabinet_content %}
-<div class="card">
-    <div class="card-header border-0 bg-white">
-        <h5 class="mb-0">Ожидаемые товары</h5>
-    </div>
-    <div class="card-body">
+<div class="card shadow-sm border-0">
+    <div class="card-body px-0 py-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+            <h5 class="mb-0 fw-bold">Ожидаемые товары</h5>
+        </div>
 
         {% if notifications %}
-            <p class="text-muted small mb-3">
-                Мы пришлём вам письмо, когда эти товары появятся в наличии.
-            </p>
+            <div class="row g-2 g-md-3">
+                {% for n in notifications %}
+                    {% if n.product %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="position-relative h-100">
+                                <form method="post"
+                                      action="{% url 'users:stock_notification_remove_by_product' n.product.id %}"
+                                      class="position-absolute top-0 end-0 m-2"
+                                      style="z-index: 5;">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-link p-1 text-muted text-decoration-none d-inline-flex align-items-center justify-content-center"
+                                            style="width: 28px; height: 28px; min-height: auto;"
+                                            title="Убрать из списка">
+                                        <i class="fas fa-times" style="font-size: 0.85rem;"></i>
+                                    </button>
 
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th style="width: 80px;">Фото</th>
-                            <th>Товар</th>
-                            <th>Email</th>
-                            <th>Подписка</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for n in notifications %}
-                            <tr>
-                                <td>
-                                    {% if n.product %}
-                                        <a href="{% url 'catalog:product_detail' n.product.slug %}">
-                                            <img src="{{ n.product.display_image_url }}"
-                                                 alt="{{ n.product.name }}"
-                                                 style="width: 60px; height: 60px; object-fit: contain;">
-                                        </a>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <a href="{% url 'catalog:product_detail' n.product.slug %}"
-                                       style="color: #333; text-decoration: none;">
-                                        {{ n.product.name|truncatechars:60 }}
-                                    </a>
-                                    {% if n.product.article %}
-                                        <div class="text-muted small">Арт: {{ n.product.article }}</div>
-                                    {% endif %}
-                                </td>
-                                <td class="text-muted small">{{ n.email }}</td>
-                                <td class="text-muted small">{{ n.created_at|date:"d.m.Y" }}</td>
-                                <td class="text-end">
-                                    {% if n.product.in_stock %}
-                                        <span class="badge bg-success">В наличии</span>
-                                        <a href="{% url 'catalog:product_detail' n.product.slug %}"
-                                           class="btn btn-sm btn-cart ms-2">
-                                            <i class="fas fa-shopping-cart"></i> Купить
-                                        </a>
-                                    {% else %}
-                                        <form method="post"
-                                              action="{% url 'users:stock_notification_remove' n.pk %}"
-                                              class="d-inline">
-                                            {% csrf_token %}
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                    title="Отписаться">
-                                                <i class="fas fa-times"></i> Отписаться
-                                            </button>
-                                        </form>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                </form>
+
+                                {% include 'catalog/_product_card.html' with product=n.product %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
             </div>
-
         {% else %}
-            <div class="text-center py-5">
-                <i class="fas fa-bell fa-4x mb-3" style="color: #dee2e6;"></i>
-                <p class="text-muted mb-0">Вы пока не подписаны ни на один товар</p>
+            <div class="text-center py-4 py-lg-5">
+                <p class="text-muted mb-3">Вы пока не подписаны ни на один товар</p>
+                <a href="{% url 'catalog:index' %}"
+                   class="btn fw-medium px-4 text-decoration-none"
+                   style="background-color: #d82a20; color: #fff;">
+                    Перейти в каталог
+                </a>
             </div>
         {% endif %}
-
     </div>
 </div>
 {% endblock %}

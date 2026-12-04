@@ -8,14 +8,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const bankUrl = form.dataset.bankUrl;
 
     // 0. Перезагрузка формы при ручной смене ООО <-> ИП
-    const orgTypeSelect = form.querySelector('[name="org_type"]');
-    if (orgTypeSelect) {
-        orgTypeSelect.addEventListener('change', function () {
+    const orgTypeInputs = form.querySelectorAll('[name="org_type"]');
+    const getSelectedOrgType = () => form.querySelector('[name="org_type"]:checked')?.value || '';
+
+    orgTypeInputs.forEach(radio => {
+        radio.addEventListener('change', function () {
             const url = new URL(window.location.href);
             url.searchParams.set('org_type', this.value);
             window.location.href = url.toString();
         });
-    }
+    });
+
 
     // 1. Автоматическая высота для <textarea> только на мобильных экранах
     function autoResizeTextarea(el) {
@@ -48,17 +51,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const input = form.querySelector(`[name="${fieldName}"]`);
         if (!input || !url) return;
 
-        input.setAttribute('autocomplete', 'new-password');
+        input.setAttribute('autocomplete', 'one-time-code');
 
-        const wrapper = document.createElement('div');
-        wrapper.style.position = 'relative';
-        input.parentNode.insertBefore(wrapper, input);
-        wrapper.appendChild(input);
+        const floatingParent = input.closest('.form-floating');
+        const container = floatingParent || input.parentNode;
+        if (!floatingParent) {
+            container.style.position = 'relative';
+        }
 
         const list = document.createElement('ul');
         list.className = 'dadata-dropdown';
         list.style.display = 'none';
-        wrapper.appendChild(list);
+        container.appendChild(list);
 
         let timer = null;
 
@@ -72,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             timer = setTimeout(async () => {
                 try {
-                    const currentOrgType = orgTypeSelect?.value || '';
+                    const currentOrgType = getSelectedOrgType();
                     const res = await fetch(url, {
                         method: 'POST',
                         headers: {
@@ -111,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.addEventListener('click', (e) => {
-            if (!wrapper.contains(e.target)) list.style.display = 'none';
+            if (!container.contains(e.target)) list.style.display = 'none';
         });
     }
 
@@ -135,17 +139,21 @@ document.addEventListener('DOMContentLoaded', () => {
         setField('address', d.address?.unrestricted_value || d.address?.value);
         setField('director', isIp ? '' : d.management?.name);
 
-        if (orgTypeSelect && orgTypeSelect.value !== targetType) {
-            orgTypeSelect.value = targetType;
-            sessionStorage.setItem('dadata_pending_fill', JSON.stringify({
-                name: d.name?.short_with_opf || item.value,
-                inn: d.inn || '',
-                ogrn: d.ogrn || '',
-                kpp: isIp ? '' : (d.kpp || ''),
-                address: d.address?.unrestricted_value || d.address?.value || '',
-                director: isIp ? '' : (d.management?.name || ''),
-            }));
-            orgTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        const currentType = getSelectedOrgType();
+        if (currentType !== targetType) {
+            const targetRadio = form.querySelector(`[name="org_type"][value="${targetType}"]`);
+            if (targetRadio) {
+                sessionStorage.setItem('dadata_pending_fill', JSON.stringify({
+                    name: d.name?.short_with_opf || item.value,
+                    inn: d.inn || '',
+                    ogrn: d.ogrn || '',
+                    kpp: isIp ? '' : (d.kpp || ''),
+                    address: d.address?.unrestricted_value || d.address?.value || '',
+                    director: isIp ? '' : (d.management?.name || ''),
+                }));
+                targetRadio.checked = true;
+                targetRadio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
     }
 

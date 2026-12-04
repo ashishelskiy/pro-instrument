@@ -1081,7 +1081,7 @@
          <header class="page-header">
             <div class="header content container">
         <a class="navbar-brand" href="{% url 'catalog:index' %}">
-            <img src="{% static 'images/logo.png' %}" alt="PRO-Инструмент">
+            <img src="{% static 'images/logo.png' %}" alt="ПРО-Инструмент">
         </a>
         <div class="flex-grow-1 d-flex align-items-center" id="navbarNav">
             <div class="header-search" id="headerSearch" data-suggest-url="{% url 'catalog:suggest' %}">
@@ -1431,7 +1431,7 @@
         {% endif %}
             <div class="container mt-2">
                 {% block breadcrumb %}
-                <nav aria-label="breadcrumb">
+                <nav aria-label="breadcrumb" class="d-none d-lg-block">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="{% url 'catalog:index' %}">Главная</a></li>
                         {% block breadcrumb_extra %}{% endblock %}
@@ -1513,7 +1513,7 @@
             </a>
             <a href="{% url 'catalog:category_list' %}"
                class="mobile-nav-item {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}">
-                <i class="fas fa-th-large"></i>
+                <i class="fas fa-list-ul"></i>
                 <span>Каталог</span>
             </a>
             <a href="{% url 'cart:cart_detail' %}"

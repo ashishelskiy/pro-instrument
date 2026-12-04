@@ -4,117 +4,146 @@
 {% block title %}Настройки и личные данные - PRO-инструмент{% endblock %}
 
 {% block cabinet_content %}
-<div class="card">
-    <div class="card-header  border-0 bg-white">
-        <h5 class="mb-0">Настройки и личные данные</h5>
-    </div>
-    <div class="card-body">
-        <p class="text-muted small mb-4">ID: {{ user.id }}</p>
-
-        <form method="post">
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-            {% endif %}
-
-            {# ФИО #}
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label for="id_last_name" class="form-label">Фамилия</label>
-                    <input type="text" name="last_name" id="id_last_name" class="form-control"
-                           value="{{ form.last_name.value|default:'' }}">
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="id_first_name" class="form-label">
-                        Имя <span class="text-danger">*</span>
-                    </label>
-                    <input type="text" name="first_name" id="id_first_name" class="form-control" required
-                           value="{{ form.first_name.value|default:'' }}">
-                    {% if form.first_name.errors %}
-                        <div class="text-danger small mt-1">{{ form.first_name.errors|striptags }}</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="id_middle_name" class="form-label">Отчество</label>
-                    <input type="text" name="middle_name" id="id_middle_name" class="form-control"
-                           value="{{ form.middle_name.value|default:'' }}">
-                </div>
+<div class="card shadow-sm border-0">
+    <div class="card-body p-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+            <div class="d-flex justify-content-between align-items-center w-100 mb-3 mb-lg-4">
+                <h5 class="mb-0 fw-bold">Настройки и личные данные</h5>
+                <span class="badge bg-light text-muted border fw-normal py-1 px-2">ID: {{ user.id }}</span>
             </div>
-
-            {# Пол #}
-            <div class="mb-3">
-                <label class="form-label d-block">Пол</label>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="gender" id="gender_m" value="M"
-                           {% if form.gender.value == 'M' %}checked{% endif %}>
-                    <label class="form-check-label" for="gender_m">Мужской</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="gender" id="gender_f" value="F"
-                           {% if form.gender.value == 'F' %}checked{% endif %}>
-                    <label class="form-check-label" for="gender_f">Женский</label>
-                </div>
-            </div>
-
-            {# Email #}
-            <div class="mb-3">
-                <label for="id_email" class="form-label">Электронная почта</label>
-                <input type="email" name="email" id="id_email" class="form-control"
-                       value="{{ form.email.value|default:'' }}">
-                {% if form.email.errors %}
-                    <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
-                {% endif %}
-            </div>
-
-            {# Телефон #}
-            <div class="mb-3">
-                <label for="id_phone" class="form-label">Телефон</label>
-                <input type="tel" name="phone" id="id_phone" class="form-control"
-                       value="{{ form.phone.value|default:'' }}">
-            </div>
-
-            {# Дата рождения #}
-            <div class="mb-3">
-                <label for="id_birth_date" class="form-label">Дата рождения</label>
-                <input type="date" name="birth_date" id="id_birth_date" class="form-control"
-                       value="{{ form.birth_date.value|default:''|date:'Y-m-d' }}">
-            </div>
-
-            <div class="d-flex gap-3 flex-wrap align-items-center">
-                <button type="submit" class="btn btn-danger">
-                    Сохранить изменения
-                </button>
-
-                <a href="{% url 'users:password_change' %}" class="action-link">
-                    <i class="fas fa-lock"></i> Изменить пароль
-                </a>
-            </div>
-        </form>
-    </div>
-
-    <div class="card-header" style="background-color: #f8f9fa;">
-        <h5 class="mb-0">Выход и удаление</h5>
-    </div>
-    <div class="card-body">
-        <div class="mb-3">
-            <form method="post" action="{% url 'users:logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="action-link">
-                    <i class="fas fa-sign-out-alt"></i> Выход из личного кабинета
-                </button>
-            </form>
         </div>
-        <div>
-            <form method="post" action="{% url 'users:account_delete' %}"
-                  onsubmit="return confirm('Удалить аккаунт? Действие необратимо.');">
-                {% csrf_token %}
-                <button type="submit" class="action-link">
-                    <i class="fas fa-times"></i> Удалить аккаунт
-                </button>
-            </form>
+
+        <div class="row">
+            <div class="col-md-8 col-lg-6">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small mb-2 mb-md-3">{{ form.non_field_errors|striptags }}</div>
+                    {% endif %}
+
+                    <div class="row g-2 g-md-3">
+                        {# 1. Фамилия #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="text" name="last_name" id="id_last_name" class="form-control"
+                                       placeholder="Фамилия" value="{{ form.last_name.value|default:'' }}">
+                                <label for="id_last_name">Фамилия</label>
+                            </div>
+                        </div>
+
+                        {# 2. Имя #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="text" name="first_name" id="id_first_name" class="form-control" required
+                                       placeholder="Имя" value="{{ form.first_name.value|default:'' }}">
+                                <label for="id_first_name">Имя <span class="text-danger">*</span></label>
+                            </div>
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {# 3. Отчество #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="text" name="middle_name" id="id_middle_name" class="form-control"
+                                       placeholder="Отчество" value="{{ form.middle_name.value|default:'' }}">
+                                <label for="id_middle_name">Отчество</label>
+                            </div>
+                        </div>
+
+                        {# 4. Пол #}
+                        <div class="col-12">
+                            <div class="d-flex align-items-center justify-content-between gap-3 py-1">
+                                <span class="text-muted small" style="padding-left: 0.75rem;">Пол</span>
+                                <div class="btn-group flex-grow-1" role="group" aria-label="Пол" style="max-width: 260px;">
+                                    <input type="radio"
+                                           class="btn-check"
+                                           name="{{ form.gender.html_name }}"
+                                           id="gender_M"
+                                           value="M"
+                                           autocomplete="off"
+                                           {% if form.gender.value == 'M' %}checked{% endif %}>
+                                    <label class="btn btn-outline-secondary btn-sm fw-medium d-flex align-items-center justify-content-center"
+                                           for="gender_M"
+                                           style="height: 38px; min-height: 38px;">
+                                        Мужской
+                                    </label>
+
+                                    <input type="radio"
+                                           class="btn-check"
+                                           name="{{ form.gender.html_name }}"
+                                           id="gender_F"
+                                           value="F"
+                                           autocomplete="off"
+                                           {% if form.gender.value == 'F' %}checked{% endif %}>
+                                    <label class="btn btn-outline-secondary btn-sm fw-medium d-flex align-items-center justify-content-center"
+                                           for="gender_F"
+                                           style="height: 38px; min-height: 38px;">
+                                        Женский
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# 5. Email #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="email" name="email" id="id_email" class="form-control"
+                                       placeholder="Электронная почта" value="{{ form.email.value|default:'' }}">
+                                <label for="id_email">Электронная почта</label>
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {# 6. Телефон #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="tel" name="phone" id="id_phone" class="form-control"
+                                       placeholder="Телефон" value="{{ form.phone.value|default:'' }}">
+                                <label for="id_phone">Телефон</label>
+                            </div>
+                        </div>
+
+                        {# 7. Дата рождения #}
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="date" name="birth_date" id="id_birth_date" class="form-control"
+                                       placeholder="Дата рождения" value="{{ form.birth_date.value|default:''|date:'Y-m-d' }}">
+                                <label for="id_birth_date">Дата рождения</label>
+                            </div>
+                        </div>
+
+                        {# 8. Пароль #}
+                        <div class="col-12">
+                            <div class="d-flex gap-2 align-items-center">
+                                <div class="form-floating flex-grow-1">
+                                    <input type="password" id="id_password_dummy" class="form-control bg-white"
+                                           placeholder="Пароль" value="••••••••••••" readonly tabindex="-1">
+                                    <label for="id_password_dummy">Пароль</label>
+                                </div>
+                                <a href="{% url 'users:password_change' %}"
+                                   class="btn btn-light border-0 d-flex align-items-center justify-content-center px-3 text-dark text-decoration-none"
+                                   style="background-color: #f1f3f5; height: 50px; min-height: 50px;">
+                                    Изменить
+                                </a>
+
+                            </div>
+                        </div>
+
+                        {# 9. Кнопка сохранения #}
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn fw-medium w-100" style="background-color: #d82a20; color: #fff;">
+                                Сохранить изменения
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
-
 {% endblock %}

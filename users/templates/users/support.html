@@ -4,43 +4,92 @@
 {% block title %}Поддержка - PRO-инструмент{% endblock %}
 
 {% block cabinet_content %}
-<div class="card">
-    <div class="card-header border-0 bg-white">
-        <h5 class="mb-0">Поддержка</h5>
-    </div>
-    <div class="card-body">
-
-        <p class="text-muted mb-4">
-            Если у вас есть вопросы, свяжитесь с нами.
-        </p>
-
-        <div class="mb-3">
-            {% if site_settings.phone %}
-                <p class="mb-2">
-                    <i class="fas fa-phone me-2 text-danger"></i>
-                    <a href="tel:{{ site_settings.phone }}" class="text-dark text-decoration-none">
-                        {{ site_settings.phone }}
-                    </a>
-                </p>
-            {% endif %}
-
-            {% if site_settings.email %}
-                <p class="mb-2">
-                    <i class="fas fa-envelope me-2 text-danger"></i>
-                    <a href="mailto:{{ site_settings.email }}" class="text-dark text-decoration-none">
-                        {{ site_settings.email }}
-                    </a>
-                </p>
-            {% endif %}
-
-            {% if site_settings.work_hours %}
-                <p class="mb-0">
-                    <i class="fas fa-clock me-2 text-danger"></i>
-                    {{ site_settings.work_hours }}
-                </p>
-            {% endif %}
+<div class="card shadow-sm border-0">
+    <div class="card-body px-0 py-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+            <h5 class="mb-0 fw-bold">Поддержка</h5>
         </div>
 
+        <div class="row">
+            <div class="col-md-8 col-lg-7">
+                {# Блок контактов: ровное выравнивание по левому краю #}
+                <div class="rounded-3 p-3 mb-4 d-flex flex-column gap-2 small text-start w-100" style="background-color: #f8f9fa;">
+                    {% if site_settings.phone %}
+                        <div class="d-flex align-items-start gap-2 w-100">
+                            <i class="fas fa-phone-alt text-muted mt-1 flex-shrink-0" style="width: 16px;"></i>
+                            <span class="text-dark fw-medium text-start">{{ site_settings.phone }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if site_settings.email %}
+                        <div class="d-flex align-items-start gap-2 w-100">
+                            <i class="fas fa-envelope text-muted mt-1 flex-shrink-0" style="width: 16px;"></i>
+                            <a href="mailto:{{ site_settings.email }}" class="text-dark text-decoration-none text-start">
+                                {{ site_settings.email }}
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    {% if site_settings.work_hours %}
+                        <div class="d-flex align-items-start gap-2 w-100">
+                            <i class="fas fa-clock text-muted mt-1 flex-shrink-0" style="width: 16px;"></i>
+                            <span class="text-muted text-start">{{ site_settings.work_hours }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+
+                {# Уведомления после отправки формы #}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'success' }} py-2 small mb-3">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {# Форма обратной связи #}
+                <h6 class="fw-bold mb-3">Написать в поддержку</h6>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-2 g-md-3">
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="text"
+                                       name="subject"
+                                       id="supportSubject"
+                                       class="form-control"
+                                       placeholder=" "
+                                       required>
+                                <label for="supportSubject">Тема обращения</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <textarea name="message"
+                                          id="supportMessage"
+                                          class="form-control"
+                                          placeholder=" "
+                                          style="height: 130px; min-height: 130px;"
+                                          required></textarea>
+                                <label for="supportMessage">Сообщение</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit"
+                                    class="btn fw-medium px-4 w-100 w-md-auto"
+                                    style="background-color: #d82a20; color: #fff;">
+                                Отправить
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

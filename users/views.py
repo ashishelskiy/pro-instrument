@@ -82,7 +82,7 @@ class ProfileEditView(LoginRequiredMixin, UpdateView):
 
 class MyPasswordChangeView(PasswordChangeView):
     template_name = 'users/password_change.html'
-    success_url = reverse_lazy('users:profile_edit')
+    success_url = reverse_lazy('users:profile')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -188,40 +188,25 @@ class OrderDocumentsView(LoginRequiredMixin, ListView):
         return Order.objects.filter(user=self.request.user).prefetch_related('items')
 
 
-class PurchaseHistoryView(LoginRequiredMixin, TemplateView):
-    """История покупок — уникальные товары из заказов пользователя."""
+class PurchaseHistoryView(LoginRequiredMixin, ListView):
+    """История покупок — позиции из оплаченных и доставленных заказов."""
     template_name = 'users/purchase_history.html'
+    context_object_name = 'history'
+    paginate_by = 20
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
+    def get_queryset(self):
         from orders.models import OrderItem
-        from collections import OrderedDict
-
-        # Все позиции из заказов пользователя
-        items = OrderItem.objects.filter(
-            order__user=self.request.user,
-            product__isnull=False,
-        ).select_related('product', 'order').order_by('-order__created_at')
-
-        # Группируем по товару
-        history = OrderedDict()
-        for item in items:
-            pid = item.product_id
-            if pid not in history:
-                history[pid] = {
-                    'product': item.product,
-                    'total_quantity': 0,
-                    'orders_count': 0,
-                    'last_bought': item.order.created_at,
-                }
-            history[pid]['total_quantity'] += item.quantity
-            history[pid]['orders_count'] += 1
-            # Обновляем дату — берём самую свежую
-            if item.order.created_at > history[pid]['last_bought']:
-                history[pid]['last_bought'] = item.order.created_at
-
-        context['history'] = list(history.values())
-        return context
+        return (
+            OrderItem.objects
+            .filter(
+                order__user=self.request.user,
+                product__isnull=False,
+            )
+            .filter(Q(order__paid=True) | Q(order__status='delivered'))
+            .exclude(order__status='cancelled')
+            .select_related('product', 'order')
+            .order_by('-order__created_at', '-id')
+        )
 
 
 class FavoritesView(LoginRequiredMixin, TemplateView):

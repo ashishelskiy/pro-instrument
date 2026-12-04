@@ -4,311 +4,237 @@
 {% block title %}Мои заказы - PRO-инструмент{% endblock %}
 
 {% block cabinet_content %}
-{# ===== КАРТОЧКА 1: заголовок + фильтр + поиск ===== #}
-<div class="card mb-3">
-    <div class="card-header border-0 bg-white">
-        <h5 class="mb-0">Мои заказы</h5>
-    </div>
-    <div class="card-body">
-        <form method="get" class="orders-filter-row" id="ordersSearchForm">
-            <div class="orders-filter-row__left">
-                <div class="org-dropdown" id="orgDropdown">
-                    <button type="button"
-                            class="org-dropdown__toggle"
-                            id="orgDropdownToggle"
-                            aria-haspopup="listbox"
-                            aria-expanded="false">
-                        <span class="org-dropdown__label">{{ selected_org_label }}</span>
-                        <i class="fas fa-chevron-down org-dropdown__caret"></i>
-                    </button>
+<div class="card shadow-sm border-0">
+    <div class="card-body px-0 py-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+            <h5 class="mb-0 fw-bold">Мои заказы</h5>
+        </div>
 
-                    <div class="org-dropdown__menu" id="orgDropdownMenu" role="listbox" hidden>
+        {# Фильтр по организации и поиск товара #}
+        <form method="get" id="ordersSearchForm" class="mb-3 mb-lg-4">
+            <input type="hidden" name="org" id="orgInput" value="{{ org }}">
+
+            <div class="row g-2 g-md-3">
+                <div class="col-md-4">
+                    <div class="position-relative" id="orgCustomSelect">
                         <button type="button"
-                                class="org-dropdown__item {% if org == 'all' or not org %}is-active{% endif %}"
-                                data-value="all"
-                                role="option"
-                                {% if org == 'all' or not org %}aria-selected="true"{% endif %}>
-                            Все заказы
+                                id="orgSelectToggle"
+                                class="form-select text-start d-flex align-items-center"
+                                style="height: 46px; min-height: 46px;">
+                            <span class="text-truncate pe-3" id="orgSelectLabel">
+                                {% if org == 'person' %}
+                                    Физическое лицо
+                                {% elif org and org != 'all' %}
+                                    {% for o in user_organizations %}{% if org == o.id|stringformat:"s" %}{{ o.name }}{% endif %}{% endfor %}
+                                {% else %}
+                                    Все заказы
+                                {% endif %}
+                            </span>
                         </button>
-                        <button type="button"
-                                class="org-dropdown__item {% if org == 'person' %}is-active{% endif %}"
-                                data-value="person"
-                                role="option"
-                                {% if org == 'person' %}aria-selected="true"{% endif %}>
-                            Физлицо
-                        </button>
-                        {% for o in user_organizations %}
+
+                        <div id="orgSelectMenu"
+                             hidden
+                             class="position-absolute start-0 end-0 bg-white border rounded-3 shadow-sm py-1 mt-1"
+                             style="z-index: 1050; max-height: 240px; overflow-y: auto;">
                             <button type="button"
-                                    class="org-dropdown__item {% if org == o.id|stringformat:"s" %}is-active{% endif %}"
-                                    data-value="{{ o.id }}"
-                                    data-label="{{ o.name|truncatechars:28 }}"
-                                    role="option"
-                                    {% if org == o.id|stringformat:"s" %}aria-selected="true"{% endif %}>
-                                {{ o.name }}
+                                    class="dropdown-item py-2 px-3 small {% if org == 'all' or not org %}fw-bold text-danger{% endif %}"
+                                    data-value="all">
+                                Все заказы
                             </button>
-                        {% endfor %}
+                            <button type="button"
+                                    class="dropdown-item py-2 px-3 small {% if org == 'person' %}fw-bold text-danger{% endif %}"
+                                    data-value="person">
+                                Физическое лицо
+                            </button>
+                            {% for o in user_organizations %}
+                                <button type="button"
+                                        class="dropdown-item py-2 px-3 small text-truncate {% if org == o.id|stringformat:"s" %}fw-bold text-danger{% endif %}"
+                                        data-value="{{ o.id }}">
+                                    {{ o.name }}
+                                </button>
+                            {% endfor %}
+                        </div>
                     </div>
+                </div>
 
-                    {# Скрытое поле — чтобы org уходил в GET при отправке формы #}
-                    <input type="hidden" name="org" id="orgInput" value="{{ org }}">
+
+                <div class="col-md-8">
+                    <div class="position-relative">
+                        <input type="text"
+                               name="q"
+                               id="ordersSearchInput"
+                               class="form-control"
+                               style="height: 46px; min-height: 46px; padding-right: 76px;"
+                               placeholder="Найти товар (название или артикул)"
+                               value="{{ q|default:'' }}">
+                        <button type="button"
+                                id="ordersSearchClear"
+                                hidden
+                                class="btn border-0 position-absolute top-50 translate-middle-y text-muted px-2"
+                                style="right: 38px; min-height: auto;"
+                                aria-label="Очистить поиск">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button type="submit"
+                                class="btn border-0 position-absolute top-50 end-0 translate-middle-y text-muted px-3"
+                                style="min-height: auto;"
+                                aria-label="Найти">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div class="orders-filter-row__right">
-                <div class="search-form__wrap">
-                    <input type="search" name="q" id="ordersSearchInput"
-                           class="search-form__input"
-                           placeholder="Найти товар в моих заказах (название или артикул)"
-                           value="{{ q|default:'' }}"
-                           autocomplete="off"
-                           enterkeyhint="search">
-                    <button type="button" class="search-form__clear" id="ordersSearchClear" aria-label="Очистить" hidden>
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <button type="submit" class="search-form__submit" aria-label="Найти">
-                        <i class="fas fa-search"></i>
-                    </button>
+
+            {% if q or org and org != 'all' %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 small text-muted">
+                    <div>
+                        {% if q %}Поиск: «{{ q }}». {% endif %}
+                        {% if org == 'person' %}
+                            Только заказы от физлица.
+                        {% elif org != 'all' %}
+                            {% for o in user_organizations %}
+                                {% if org == o.id|stringformat:"s" %}Только заказы от «{{ o.name }}».{% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'users:orders' %}" class="text-danger text-decoration-none">Сбросить фильтры</a>
                 </div>
-            </div>
+            {% endif %}
         </form>
 
-        {% if q or org != 'all' %}
-            <p class="text-muted small mb-0 mt-2">
-                {% if q %}Поиск: «{{ q }}». {% endif %}
-                {% if org == 'person' %}Только заказы от физлица.
-                {% elif org != 'all' %}
-                    {% for o in user_organizations %}{% if org == o.id|stringformat:"s" %}Только заказы от «{{ o.name }}».{% endif %}{% endfor %}
-                {% endif %}
-            </p>
-        {% endif %}
-    </div>
-</div>
-
-{# ===== КАРТОЧКА 2: список заказов ===== #}
-<div class="order-list">
-    <div class="card-body">
+        {# Список заказов #}
         {% if orders %}
-            {% for order in orders %}
-                <div class="card mb-3 org-card">
-                    <div class="card-body">
-                        <div class="org-card__head">
+            <div class="d-flex flex-column gap-3 w-100">
+                {% for order in orders %}
+                    <div class="w-100 border rounded-3 p-3 bg-white">
+                        {# Шапка заказа: номер, дата, плательщик и статус #}
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                             <div>
-                                <h5 class="org-card__name">Заказ №{{ order.pk }}</h5>
-                                <p class="org-card__requisites">
-                                    от {{ order.created_at|date:"d.m.Y H:i" }}
+                                <div class="fw-bold text-dark">Заказ №{{ order.pk }}</div>
+                                <div class="text-muted small mt-1">
+                                    от {{ order.created_at|date:"d.m.Y H:i" }} ·
                                     {% if order.organization %}
-                                        · 🏢 {{ order.organization.name }}
+                                        {{ order.organization.name }}
                                     {% else %}
-                                        · 👤 Физическое лицо
+                                        Физическое лицо
                                     {% endif %}
-                                </p>
+                                </div>
                             </div>
-                            <div>
-                                {% if order.paid %}
-                                    <span class="org-card__badge" style="background-color: #198754; color: white;">Оплачен</span>
-                                {% else %}
-                                    <span class="org-card__badge">{{ order.get_status_display }}</span>
-                                {% endif %}
-                            </div>
+
+                            {% if order.paid %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle fw-normal flex-shrink-0 py-1 px-2">
+                                    Оплачен
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border fw-normal flex-shrink-0 py-1 px-2">
+                                    {{ order.get_status_display }}
+                                </span>
+                            {% endif %}
                         </div>
 
-                        <div class="mt-2" style="display: grid; grid-template-columns: 1fr auto; gap: 4px 15px; align-items: start;">
+                        {# Состав заказа и доставка #}
+                        <div class="d-flex flex-column gap-2 small mb-3 w-100">
                             {% for item in order.items.all %}
-                                <div class="small">
-                                    <span class="text-muted" style="display:inline-block; width: 20px;">{{ forloop.counter }}.</span>
-                                    {{ item.product_name }} × {{ item.quantity }}
+                            <div class="d-flex justify-content-between align-items-start gap-3 w-100">
+                                <div class="text-dark text-start flex-grow-1">
+                                    <span class="text-muted me-1">{{ forloop.counter }}.</span>
+                                    {{ item.product_name }}{% if item.quantity > 1 %} <span class="text-muted">× {{ item.quantity }}</span>{% endif %}
                                 </div>
-                                <div class="small text-end" style="white-space: nowrap; font-weight: 500;">
+                                <div class="fw-medium text-dark text-nowrap text-end">
                                     {{ item.subtotal }} ₽
                                 </div>
-                            {% endfor %}
-
-                            <div class="small" style="padding-top: 4px; margin-top: 2px;">
-                                <span class="text-muted" style="display:inline-block; width: 20px;">{{ order.items.count|add:"1" }}.</span>
-                                Доставка: <strong>{{ order.delivery_method_name|default:"Самовывоз" }}</strong>
-                                {% if order.cdek_pvz_address %}
-                                    <span class="text-muted" style="font-size: 0.75rem; display: block; margin-left: 20px;">{{ order.cdek_pvz_address }}</span>
-                                {% elif order.address %}
-                                    <span class="text-muted" style="font-size: 0.75rem; display: block; margin-left: 20px;">{{ order.address }}</span>
-                                {% endif %}
                             </div>
-                            <div class="small text-end" style="white-space: nowrap; font-weight: 500; padding-top: 4px; margin-top: 2px;">
-                                {% if order.delivery_price > 0 %}
-                                    {{ order.delivery_price }} ₽
-                                {% else %}
-                                    <span class="text-success">Бесплатно</span>
-                                {% endif %}
+                        {% endfor %}
+
+
+                            <div class="d-flex justify-content-between align-items-start gap-3 w-100">
+                                <div class="text-start flex-grow-1">
+                                    <span class="text-muted me-1">{{ order.items.count|add:"1" }}.</span>
+                                    <span class="text-dark">Доставка: <span class="fw-medium">{{ order.delivery_method_name|default:"Самовывоз" }}</span></span>
+                                    {% if order.cdek_pvz_address %}
+                                        <div class="text-muted mt-1">{{ order.cdek_pvz_address }}</div>
+                                    {% elif order.address %}
+                                        <div class="text-muted mt-1">{{ order.address }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-nowrap text-end {% if order.delivery_price > 0 %}fw-medium text-dark{% else %}text-success{% endif %}">
+                                    {% if order.delivery_price > 0 %}{{ order.delivery_price }} ₽{% else %}Бесплатно{% endif %}
+                                </div>
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2" style="border-top: 2px solid #eee;">
-                            <div class="d-flex gap-2">
-                                <a href="{% url 'orders:order_invoice' order.pk %}" target="_blank" class="btn btn-outline-secondary btn-sm py-1">
-                                    <i class="fas fa-file-invoice"></i> Счёт
+                        {# Подвал заказа: всё в одну ровную линию #}
+                        <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{% url 'orders:order_invoice' order.pk %}"
+                                   target="_blank"
+                                   class="btn btn-light border-0 btn-sm px-2 text-dark text-decoration-none d-inline-flex align-items-center justify-content-center"
+                                   style="background-color: #f1f3f5; height: 36px; min-height: 36px; min-width: 80px;">
+                                    Счёт
                                 </a>
+
                                 {% if order.can_be_paid %}
-                                    <a href="{% url 'orders:order_pay' order.pk %}" class="btn btn-danger btn-sm py-1">
-                                        <i class="fas fa-credit-card"></i> Оплатить
+                                    <a href="{% url 'orders:order_pay' order.pk %}"
+                                       class="btn btn-sm fw-medium px-2 text-decoration-none d-inline-flex align-items-center justify-content-center"
+                                       style="background-color: #d82a20; color: #fff; height: 36px; min-height: 36px; min-width: 88px;">
+                                        Оплатить
                                     </a>
                                 {% endif %}
                             </div>
-                            <div class="text-end d-flex align-items-baseline justify-content-end">
-                                <span style="font-size: 0.85rem; color: #6c757d; margin-right: 6px;">Итого:</span>
-                                <span style="font-size: 1.1rem; font-weight: 600;">{{ order.total_price }} ₽</span>
+
+                            <div class="text-end text-nowrap">
+                                <span class="text-muted small me-1">Итого:</span>
+                                <span class="fw-bold text-dark">{{ order.total_price }} ₽</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            {% endfor %}
 
+                    </div>
+                {% endfor %}
+            </div>
+
+            {# Пагинация #}
             {% if is_paginated %}
-                <nav>
-                    <ul class="pagination justify-content-center">
+                <nav aria-label="Навигация по заказам" class="mt-4">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if org and org != 'all' %}&org={{ org }}{% endif %}">←</a>
+                                <a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if org and org != 'all' %}&org={{ org }}{% endif %}">←</a>
                             </li>
                         {% endif %}
-                        <li class="page-item active">
-                            <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                        <li class="page-item disabled">
+                            <span class="page-link text-muted bg-light">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
                         </li>
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if org and org != 'all' %}&org={{ org }}{% endif %}">→</a>
+                                <a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if org and org != 'all' %}&org={{ org }}{% endif %}">→</a>
                             </li>
                         {% endif %}
                     </ul>
                 </nav>
             {% endif %}
-
         {% else %}
-            <div class="text-center py-5">
+            <div class="text-center py-4 py-lg-5">
                 {% if q %}
-                    <i class="fas fa-search fa-4x mb-3" style="color: #dee2e6;"></i>
-                    <p class="text-muted mb-0">По запросу «{{ q }}» заказы с таким товаром не найдены</p>
-                    <a href="{% url 'users:orders' %}" class="btn btn-outline-danger mt-3">Сбросить поиск</a>
+                    <p class="text-muted mb-3">По запросу «{{ q }}» заказы с таким товаром не найдены</p>
+                    <a href="{% url 'users:orders' %}"
+                       class="btn btn-light border-0 px-4 text-dark text-decoration-none"
+                       style="background-color: #f1f3f5;">
+                        Сбросить поиск
+                    </a>
                 {% else %}
-                    <i class="fas fa-shopping-bag fa-4x mb-3" style="color: #dee2e6;"></i>
-                    <p class="text-muted mb-0">У вас пока нет заказов</p>
-                    <a href="{% url 'catalog:index' %}" class="btn btn-danger mt-3">Перейти в каталог</a>
+                    <p class="text-muted mb-3">У вас пока нет заказов</p>
+                    <a href="{% url 'catalog:index' %}"
+                       class="btn fw-medium px-4 text-decoration-none"
+                       style="background-color: #d82a20; color: #fff;">
+                        Перейти в каталог
+                    </a>
                 {% endif %}
             </div>
         {% endif %}
     </div>
 </div>
 
-<style>
-/* ===== Форма поиска ===== */
-.search-form__wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    background: #fff;
-    border: 1px solid #ced4da;
-    border-radius: 6px;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-.search-form__wrap:focus-within {
-    border-color: #d82a20;
-    box-shadow: 0 0 0 0.2rem rgba(216, 42, 32, 0.15);
-}
-.search-form__input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 10px 80px 10px 14px;
-    font-size: 15px;
-    font-family: inherit;
-    color: #333;
-    min-width: 0;
-}
-.search-form__input::placeholder { color: #918e8e; }
-.search-form__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.search-form__clear {
-    position: absolute;
-    right: 42px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 28px; height: 28px;
-    border: none; background: transparent; color: #adb5bd;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; transition: color 0.15s, background 0.15s; padding: 0;
-}
-.search-form__clear:hover { color: #d82a20; background: #f8f9fa; }
-.search-form__clear[hidden] { display: none !important; }
-.search-form__submit {
-    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    width: 34px; height: 34px; border: none; background: transparent; color: #666;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; transition: color 0.15s, background 0.15s; padding: 0;
-}
-.search-form__submit:hover { color: #d82a20; background: #f8f9fa; }
-.search-form__submit i, .search-form__clear i { font-size: 15px; pointer-events: none; }
-
-/* ===== Строка «фильтр + поиск» ===== */
-.orders-filter-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: nowrap; }
-.orders-filter-row__left { flex: 0 0 240px; min-width: 0; }
-.orders-filter-row__right { flex: 1 1 auto; min-width: 0; }
-@media (max-width: 576px) {
-    .orders-filter-row { flex-wrap: wrap; }
-    .orders-filter-row__left, .orders-filter-row__right { flex: 1 1 100%; }
-}
-
-/* ===== Кнопка фильтра ===== */
-.org-dropdown { position: relative; width: 100%; }
-.org-dropdown__toggle {
-    width: 100%; height: 42px; display: flex; align-items: center;
-    justify-content: space-between; gap: 8px; padding: 0 12px;
-    background: #fff; border: 1px solid #ced4da; border-radius: 6px;
-    font-size: 15px; font-family: inherit; color: #333; cursor: pointer;
-    text-align: left; transition: border-color 0.15s, box-shadow 0.15s;
-}
-.org-dropdown__toggle:hover { border-color: #adb5bd; }
-.org-dropdown__toggle:focus, .org-dropdown.is-open .org-dropdown__toggle {
-    border-color: #d82a20; box-shadow: 0 0 0 0.2rem rgba(216, 42, 32, 0.15); outline: none;
-}
-.org-dropdown__label {
-    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.org-dropdown__caret { font-size: 11px; color: #999; flex-shrink: 0; transition: transform 0.2s; }
-.org-dropdown.is-open .org-dropdown__caret { transform: rotate(180deg); }
-
-/* ===== Выпадающее меню ===== */
-.org-dropdown__menu {
-    position: absolute; /* JS изменит на fixed при открытии */
-    top: 0;
-    left: 0;
-    /* Убрали min-width: 100%, чтобы меню не растягивалось на весь экран */
-    max-height: 320px;
-    overflow-y: auto;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    padding: 4px;
-    z-index: 9999;
-}
-.org-dropdown__menu[hidden] { display: none; }
-
-.org-dropdown__item {
-    display: block; width: 100%; padding: 9px 12px;
-    background: none; border: none; border-radius: 4px;
-    font-size: 14px; font-family: inherit; color: #333;
-    text-align: left; cursor: pointer; line-height: 1.35;
-    white-space: normal; word-break: break-word; overflow-wrap: anywhere;
-    transition: background 0.15s, color 0.15s;
-}
-.org-dropdown__item:hover { background: #f5f5f5; color: #d82a20; }
-.org-dropdown__item.is-active { background: #fff5f4; color: #d82a20; font-weight: 500; }
-
-/* Адаптив для меню */
-@media (max-width: 576px) {
-    .org-dropdown__menu { max-height: 60vh; }
-}
-</style>
-
 <script>
-// ===== Поиск (крестик) =====
 (function () {
     const input = document.getElementById('ordersSearchInput');
     const clearBtn = document.getElementById('ordersSearchClear');
@@ -322,90 +248,32 @@
         input.value = ''; toggleClear(); input.focus(); form.submit();
     });
 })();
-</script>
 
-<script>
-// ===== Dropdown (меню организаций) =====
 (function () {
-    const dropdown = document.getElementById('orgDropdown');
-    const toggle = document.getElementById('orgDropdownToggle');
-    const menu = document.getElementById('orgDropdownMenu');
+    const wrapper = document.getElementById('orgCustomSelect');
+    const toggle = document.getElementById('orgSelectToggle');
+    const menu = document.getElementById('orgSelectMenu');
     const input = document.getElementById('orgInput');
     const form = document.getElementById('ordersSearchForm');
-    if (!dropdown || !toggle || !menu || !input || !form) return;
+    if (!wrapper || !toggle || !menu || !input || !form) return;
 
-    // МАГИЯ: Вырываем меню из карточки и переносим в body
-    // Теперь никакой overflow: hidden карточки его не обрежет
-    document.body.appendChild(menu);
-
-    let isOpen = false;
-
-    function openMenu() {
-        // 1. Считаем координаты кнопки
-        const rect = toggle.getBoundingClientRect();
-
-        // 2. Позиционируем меню на экране (fixed)
-        menu.style.position = 'fixed';
-        menu.style.top = (rect.bottom + 4) + 'px';
-        menu.style.left = rect.left + 'px';
-        menu.style.width = rect.width + 'px'; // Ширина как у кнопки
-
-        // 3. Показываем
-        menu.hidden = false;
-        dropdown.classList.add('is-open');
-        toggle.setAttribute('aria-expanded', 'true');
-        isOpen = true;
-    }
-
-    function closeMenu() {
-        if (!isOpen) return;
-        menu.hidden = true;
-        dropdown.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
-        isOpen = false;
-    }
-
-    // Клик по кнопке
     toggle.addEventListener('click', function (e) {
-        e.preventDefault();
         e.stopPropagation();
-        if (!isOpen) openMenu(); else closeMenu();
+        menu.hidden = !menu.hidden;
     });
 
-    // Клик по пункту меню
-    menu.addEventListener('click', function (e) {
-        const item = e.target.closest('.org-dropdown__item');
-        if (!item) return;
-
-        input.value = item.dataset.value;
-        const label = item.dataset.label || item.textContent.trim();
-        const labelEl = toggle.querySelector('.org-dropdown__label');
-        if (labelEl) labelEl.textContent = label;
-
-        closeMenu();
-        form.submit();
+    menu.querySelectorAll('[data-value]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            input.value = this.dataset.value;
+            menu.hidden = true;
+            form.submit();
+        });
     });
 
-    // Клик мимо меню
     document.addEventListener('click', function (e) {
-        // Проверяем, что клик был не по кнопке и не по самому меню
-        if (isOpen && !menu.contains(e.target) && !toggle.contains(e.target)) {
-            closeMenu();
-        }
-    });
-
-    // Скролл и ресайз
-    window.addEventListener('scroll', function() {
-        if (isOpen) closeMenu();
-    }, true);
-    window.addEventListener('resize', function() {
-        if (isOpen) closeMenu();
-    });
-
-    // Esc
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeMenu();
+        if (!wrapper.contains(e.target)) menu.hidden = true;
     });
 })();
+
 </script>
 {% endblock %}
