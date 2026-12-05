@@ -2106,7 +2106,7 @@ main {
 }
 
 .category-scroll-item {
-    flex: 0 0 78%;
+    flex: 0 0 62%;
     scroll-snap-align: start;
     text-decoration: none;
 }
@@ -2127,7 +2127,7 @@ main {
     }
     .categories-scroll::-webkit-scrollbar { display: none; }
     .category-scroll-item {
-        flex: 0 0 78%;
+        flex: 0 0 62%;
         scroll-snap-align: start;
         text-decoration: none;
     }

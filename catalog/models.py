@@ -1,6 +1,6 @@
 from django.db import models
 from django.urls import reverse
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
 from django.utils.text import slugify
 from django.templatetags.static import static
 
@@ -18,17 +18,20 @@ class Category(models.Model):
         related_name='children'
     )
     # НОВЫЕ ПОЛЯ ДЛЯ КАРТИНОК И ИКОНОК
-    image = models.ImageField(
+    image = models.FileField(
         'Изображение категории',
         upload_to='categories/',
         null=True,
         blank=True,
-        help_text='Загрузите изображение для категории (рекомендуемый размер: 400x400)'
+        validators=[FileExtensionValidator(allowed_extensions=['svg', 'png', 'jpg', 'jpeg', 'webp'])],
+        help_text='Загрузите изображение для категории (SVG, PNG, JPG, WEBP)'
     )
-    bento_image = models.ImageField(
+    bento_image = models.FileField(
         'Изображение для bento',
         upload_to='bento/',
-        null=True, blank=True,
+        null=True,
+        blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=['svg', 'png', 'jpg', 'jpeg', 'webp'])],
         help_text='Отдельная картинка для bento-сетки на главной. '
                   'Размер зависит от позиции: большая — 468×185, '
                   'маленькая — 224×185. Если не загружена — используется основная.',

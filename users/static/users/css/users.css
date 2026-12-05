@@ -236,6 +236,13 @@ button.action-link:hover i {
     padding-right: 44px !important;
 }
 
+input,
+select,
+textarea {
+    accent-color: #6c757d;
+    caret-color: #212529;
+}
+
 @media (max-width: 767.98px) {
     .form-floating > .form-control {
         font-size: 16px !important;
