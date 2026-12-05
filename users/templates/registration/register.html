@@ -4,131 +4,147 @@
 {% block title %}Регистрация - PRO-инструмент{% endblock %}
 
 {% block content %}
-<style>
-    input::-ms-reveal {
-        display: none;
-    }
-    .password-wrapper {
-        position: relative;
-    }
-    .password-wrapper input {
-        padding-right: 40px;
-    }
-    .password-toggle-icon {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-        color: #6c757d;
-        z-index: 5;
-        transition: color 0.2s;
-    }
-    .password-toggle-icon:hover {
-        color: #212529;
-    }
-    .auth-link {
-        color: #d82a20;
-        text-decoration: none;
-        font-weight: 500;
-    }
-    .auth-link:hover {
-        color: #b52119;
-        text-decoration: underline;
-    }
-    .privacy-link {
-        color: #212529;
-        text-decoration: underline;
-        text-decoration-color: #adb5bd;
-        text-underline-offset: 3px;
-    }
-    .privacy-link:hover {
-        color: #d82a20;
-        text-decoration-color: #d82a20;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'users/css/users.css' %}">
 
-<div class="row justify-content-center my-4">
-    <div class="col-md-6 col-lg-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h4 class="mb-4 fw-bold">Регистрация</h4>
-
-                <form method="post">
-                    {% csrf_token %}
+<div class="py-3 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body px-0 py-3 p-sm-4 p-lg-5">
+                    <h4 class="fw-bold mb-4">Регистрация</h4>
 
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger py-2 small">
-                            <i class="fas fa-exclamation-circle me-1"></i>
+                        <div class="alert alert-danger py-2 small mb-3">
                             {{ form.non_field_errors|striptags }}
                         </div>
                     {% endif %}
 
-                    <div class="mb-3">
-                        <label for="id_email" class="form-label">Email</label>
-                        <input type="email" name="email" id="id_email" class="form-control" required value="{{ form.email.value|default:'' }}">
-                        {% if form.email.errors %}
-                            <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label for="id_phone" class="form-label">Телефон</label>
-                        <input type="tel" name="phone" id="id_phone" class="form-control" placeholder="+7 (XXX) XXX-XX-XX" value="{{ form.phone.value|default:'' }}">
-                        {% if form.phone.errors %}
-                            <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="id_password1" class="form-label">Пароль</label>
-                        <div class="password-wrapper">
-                            <input type="password" name="password1" id="id_password1" class="form-control" required>
-                            <i class="fas fa-eye password-toggle-icon" data-target="id_password1"></i>
+                        {# Email #}
+                        <div class="mb-3">
+                            <div class="form-floating">
+                                <input type="email"
+                                       name="email"
+                                       id="id_email"
+                                       class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                       placeholder=" "
+                                       value="{{ form.email.value|default:'' }}"
+                                       autocomplete="email"
+                                       required>
+                                <label for="id_email">Email</label>
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            {% endif %}
                         </div>
-                        {% if form.password1.errors %}
-                            <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
-                        {% else %}
-                            <small class="text-muted">Не менее 8 символов.</small>
-                        {% endif %}
-                    </div>
 
-                    <div class="mb-3">
-                        <label for="id_password2" class="form-label">Подтверждение пароля</label>
-                        <div class="password-wrapper">
-                            <input type="password" name="password2" id="id_password2" class="form-control" required>
-                            <i class="fas fa-eye password-toggle-icon" data-target="id_password2"></i>
+                        {# Телефон #}
+                        <div class="mb-3">
+                            <div class="form-floating">
+                                <input type="tel"
+                                       name="phone"
+                                       id="id_phone"
+                                       class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                                       placeholder=" "
+                                       value="{{ form.phone.value|default:'' }}"
+                                       autocomplete="tel">
+                                <label for="id_phone">Телефон</label>
+                            </div>
+                            {% if form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
+                            {% endif %}
                         </div>
-                        {% if form.password2.errors %}
-                            <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
-                        {% endif %}
+
+                        {# Пароль #}
+                        <div class="mb-3">
+                            <div class="position-relative">
+                                <div class="form-floating">
+                                    <input type="password"
+                                           name="password1"
+                                           id="id_password1"
+                                           class="form-control js-pwd-input {% if form.password1.errors %}is-invalid{% endif %}"
+                                           style="padding-right: 44px;"
+                                           placeholder=" "
+                                           autocomplete="new-password"
+                                           required>
+                                    <label for="id_password1">Пароль</label>
+                                </div>
+                                <button type="button"
+                                        class="btn border-0 position-absolute top-50 end-0 translate-middle-y text-muted px-3 js-toggle-pwd"
+                                        data-target="id_password1"
+                                        style="z-index: 5; min-height: auto;"
+                                        aria-label="Показать пароль">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
+                            {% else %}
+                                <div class="text-muted small mt-1">Не менее 8 символов</div>
+                            {% endif %}
+                        </div>
+
+                        {# Подтверждение пароля #}
+                        <div class="mb-3">
+                            <div class="position-relative">
+                                <div class="form-floating">
+                                    <input type="password"
+                                           name="password2"
+                                           id="id_password2"
+                                           class="form-control js-pwd-input {% if form.password2.errors %}is-invalid{% endif %}"
+                                           style="padding-right: 44px;"
+                                           placeholder=" "
+                                           autocomplete="new-password"
+                                           required>
+                                    <label for="id_password2">Подтверждение пароля</label>
+                                </div>
+                                <button type="button"
+                                        class="btn border-0 position-absolute top-50 end-0 translate-middle-y text-muted px-3 js-toggle-pwd"
+                                        data-target="id_password2"
+                                        style="z-index: 5; min-height: auto;"
+                                        aria-label="Показать пароль">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {# Согласие на обработку персональных данных #}
+                        <div class="mb-4 ps-1">
+                            <div class="form-check">
+                                <input class="form-check-input {% if form.agree_to_terms.errors %}is-invalid{% endif %}"
+                                       type="checkbox"
+                                       name="agree_to_terms"
+                                       id="id_agree_to_terms"
+                                       {% if form.agree_to_terms.value %}checked{% endif %}
+                                       required>
+                                <label class="form-check-label small text-muted" for="id_agree_to_terms">
+                                    Я согласен на <a href="/privacy/" target="_blank" class="text-dark text-decoration-underline">обработку персональных данных</a>
+                                </label>
+                            </div>
+                            {% if form.agree_to_terms.errors %}
+                                <div class="text-danger small mt-1">{{ form.agree_to_terms.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {# Кнопка регистрации #}
+                        <button type="submit"
+                                class="btn fw-medium w-100 py-2"
+                                style="background-color: #d82a20; color: #fff; height: 46px;">
+                            Зарегистрироваться
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 small text-muted">
+                        Уже есть аккаунт?
+                        <a href="{% url 'users:login' %}" class="text-danger text-decoration-none fw-medium">
+                            Войти
+                        </a>
                     </div>
-
-                    <div class="mb-4 form-check">
-                        <input type="checkbox"
-                               name="agree_to_terms"
-                               id="id_agree_to_terms"
-                               class="form-check-input"
-                               {% if form.agree_to_terms.value %}checked{% endif %}
-                               required>
-                        <label class="form-check-label small text-muted" for="id_agree_to_terms">
-                            Я согласен на <a href="{% url 'pages:page_detail' slug='privacy' %}" target="_blank" class="privacy-link">обработку персональных данных</a>
-                        </label>
-                        {% if form.agree_to_terms.errors %}
-                            <div class="text-danger small mt-1">{{ form.agree_to_terms.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn w-100 fw-medium" style="background-color: #d82a20; color: #fff;">
-                        Зарегистрироваться
-                    </button>
-                </form>
-
-                <hr class="my-4 text-muted opacity-25">
-
-                <div class="text-center small">
-                    <span class="text-muted">Уже есть аккаунт?</span>
-                    <a href="{% url 'users:login' %}" class="auth-link ms-1">Войти</a>
                 </div>
             </div>
         </div>
@@ -136,16 +152,20 @@
 </div>
 
 <script>
-    document.querySelectorAll('.password-toggle-icon').forEach(icon => {
-        icon.addEventListener('click', function () {
-            const targetId = this.getAttribute('data-target');
-            const input = document.getElementById(targetId);
-            const isPassword = input.getAttribute('type') === 'password';
-
-            input.setAttribute('type', isPassword ? 'text' : 'password');
-            this.classList.toggle('fa-eye');
-            this.classList.toggle('fa-eye-slash');
+(function () {
+    // Показ / скрытие пароля
+    document.querySelectorAll('.js-toggle-pwd').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(this.dataset.target);
+            const icon = this.querySelector('i');
+            if (!input || !icon) return;
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
         });
     });
+})();
 </script>
+
 {% endblock %}

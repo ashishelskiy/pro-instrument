@@ -1076,6 +1076,7 @@
         }
     </style>
 </head>
+<script src="{% static 'users/js/phone_mask.js' %}" defer></script>
 <body>
     <div class="page-wrapper">
          <header class="page-header">
@@ -1089,7 +1090,7 @@
                       style="position: relative; width: 100%;">
                     <input class="form-control" type="search" name="q"
                            id="headerSearchInput"
-                           placeholder="Расскажите нам, что вы ищете"
+                           placeholder="Найти в ПРО-Инструмент"
                            aria-label="Поиск"
                            value="{{ request.GET.q|default:'' }}"
                            autocomplete="off" enterkeyhint="search"

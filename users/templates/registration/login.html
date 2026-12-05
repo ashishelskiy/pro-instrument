@@ -4,93 +4,81 @@
 {% block title %}Вход - PRO-инструмент{% endblock %}
 
 {% block content %}
-<style>
-    input::-ms-reveal {
-        display: none;
-    }
-    .password-wrapper {
-        position: relative;
-    }
-    .password-wrapper input {
-        padding-right: 40px;
-    }
-    .password-toggle-icon {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-        color: #6c757d;
-        z-index: 5;
-        transition: color 0.2s;
-    }
-    .password-toggle-icon:hover {
-        color: #212529;
-    }
-    /* Аккуратные ссылки без лишних подчёркиваний */
-    .auth-link {
-        color: #d82a20;
-        text-decoration: none;
-        font-weight: 500;
-    }
-    .auth-link:hover {
-        color: #b52119;
-        text-decoration: underline;
-    }
-    .forgot-link {
-        color: #6c757d;
-        text-decoration: none;
-        font-size: 0.875rem;
-    }
-    .forgot-link:hover {
-        color: #212529;
-        text-decoration: underline;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'users/css/users.css' %}">
 
-<div class="row justify-content-center my-4">
-    <div class="col-md-6 col-lg-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h4 class="mb-4 fw-bold">Вход в аккаунт</h4>
+<div class="py-3 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body px-0 py-3 p-sm-4 p-lg-5">
+                    <h4 class="fw-bold mb-4">Вход в аккаунт</h4>
 
-                {% if form.errors %}
-                    <div class="alert alert-danger py-2 small">
-                        <i class="fas fa-exclamation-circle me-1"></i>
-                        Неправильный email или пароль.
-                    </div>
-                {% endif %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger py-2 small mb-3">
+                            Неправильный email или пароль.
+                        </div>
+                    {% endif %}
 
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="id_email" class="form-label">Email</label>
-                        <input type="email" name="email" id="id_email" class="form-control" required value="{{ form.email.value|default:'' }}">
-                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
 
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="id_password" class="form-label mb-0">Пароль</label>
-                            <a href="{% url 'users:password_reset' %}" class="forgot-link">
+                        {# Email #}
+                        <div class="form-floating mb-3">
+                            <input type="email"
+       name="email"
+       id="id_email"
+       class="form-control"
+       placeholder=" "
+       value="{{ form.email.value|default:'' }}"
+       autocomplete="email"
+       required>
+<label for="id_email">Email</label>
+
+                        </div>
+
+                        {# Пароль с глазиком #}
+                        <div class="position-relative mb-2">
+                            <div class="form-floating">
+                                <input type="password"
+                                       name="{{ form.password.html_name|default:'password' }}"
+                                       id="id_password"
+                                       class="form-control"
+                                       style="padding-right: 44px;"
+                                       placeholder=" "
+                                       autocomplete="current-password"
+                                       required>
+                                <label for="id_password">Пароль</label>
+                            </div>
+                            <button type="button"
+                                    id="togglePasswordBtn"
+                                    class="btn border-0 position-absolute top-50 end-0 translate-middle-y text-muted px-3"
+                                    style="z-index: 5; min-height: auto;"
+                                    aria-label="Показать пароль">
+                                <i class="far fa-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+
+                        {# Забыли пароль #}
+                        <div class="text-end mb-4">
+                            <a href="{% url 'users:password_reset' %}" class="small text-muted text-decoration-none">
                                 Забыли пароль?
                             </a>
                         </div>
-                        <div class="password-wrapper">
-                            <input type="password" name="password" id="id_password" class="form-control" required>
-                            <i class="fas fa-eye password-toggle-icon" id="togglePassword"></i>
-                        </div>
+
+                        {# Кнопка входа #}
+                        <button type="submit"
+                                class="btn fw-medium w-100 py-2"
+                                style="background-color: #d82a20; color: #fff; height: 46px;">
+                            Войти
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 small text-muted">
+                        Нет аккаунта?
+                        <a href="{% url 'users:register' %}" class="text-danger text-decoration-none fw-medium">
+                            Зарегистрироваться
+                        </a>
                     </div>
-
-                    <button type="submit" class="btn w-100 fw-medium" style="background-color: #d82a20; color: #fff;">
-                        Войти
-                    </button>
-                </form>
-
-                <hr class="my-4 text-muted opacity-25">
-
-                <div class="text-center small">
-                    <span class="text-muted">Нет аккаунта?</span>
-                    <a href="{% url 'users:register' %}" class="auth-link ms-1">Зарегистрироваться</a>
                 </div>
             </div>
         </div>
@@ -98,14 +86,18 @@
 </div>
 
 <script>
-    const togglePassword = document.getElementById('togglePassword');
-    const passwordInput = document.getElementById('id_password');
-
-    togglePassword.addEventListener('click', function () {
-        const isPassword = passwordInput.getAttribute('type') === 'password';
-        passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-        this.classList.toggle('fa-eye');
-        this.classList.toggle('fa-eye-slash');
-    });
+(function () {
+    const pwdInput = document.getElementById('id_password');
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    const toggleIcon = document.getElementById('togglePasswordIcon');
+    if (pwdInput && toggleBtn && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+            const isPassword = pwdInput.type === 'password';
+            pwdInput.type = isPassword ? 'text' : 'password';
+            toggleIcon.classList.toggle('fa-eye', !isPassword);
+            toggleIcon.classList.toggle('fa-eye-slash', isPassword);
+        });
+    }
+})();
 </script>
 {% endblock %}
