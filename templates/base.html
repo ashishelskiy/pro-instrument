@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'users/css/users.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.png' %}">
 
     <style>
         /* ============================================================
@@ -1081,9 +1082,9 @@
     <div class="page-wrapper">
          <header class="page-header">
             <div class="header content container">
-        <a class="navbar-brand" href="{% url 'catalog:index' %}">
-            <img src="{% static 'images/logo.png' %}" alt="ПРО-Инструмент">
-        </a>
+                <a class="navbar-brand" href="{% url 'catalog:index' %}" style="display: flex; align-items: center; padding: 0; margin: 10px 0 0 0; flex-shrink: 0;">
+                    <img src="{% static 'images/logo.svg' %}" alt="ПРО-Инструмент" style="width: 100%; max-width: 250px; height: auto; display: block;">
+                </a>
         <div class="flex-grow-1 d-flex align-items-center" id="navbarNav">
             <div class="header-search" id="headerSearch" data-suggest-url="{% url 'catalog:suggest' %}">
                 <form class="d-flex" action="{% url 'catalog:search' %}" method="get"

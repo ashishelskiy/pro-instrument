@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 192 192" width="64" height="64">
+
+  <defs>
+    <!-- Точный контур 8-зубой шестерёнки -->
+    <path id="gear-exact" fill-rule="evenodd" d="
+      M -15,-74 Q -15,-82 -7,-82 L 7,-82 Q 15,-82 15,-74 L 15,-65
+      A 67,67 0 0,1 37,-56 L 44,-63 Q 50,-69 56,-63 L 63,-56 Q 69,-50 63,-44 L 56,-37
+      A 67,67 0 0,1 65,-15 L 74,-15 Q 82,-15 82,-7 L 82,7 Q 82,15 74,15 L 65,15
+      A 67,67 0 0,1 56,37 L 63,44 Q 69,50 63,56 L 56,63 Q 50,69 44,63 L 37,56
+      A 67,67 0 0,1 15,65 L 15,74 Q 15,82 7,82 L -7,82 Q -15,82 -15,74 L -15,65
+      A 67,67 0 0,1 -37,56 L -44,63 Q -50,69 -56,63 L -63,56 Q -69,50 -63,44 L -56,37
+      A 67,67 0 0,1 -65,15 L -74,15 Q -82,15 -82,7 L -82,-7 Q -82,-15 -74,-15 L -65,-15
+      A 67,67 0 0,1 -56,-37 L -63,-44 Q -69,-50 -63,-56 L -56,-63 Q -50,-69 -44,-63 L -37,-56
+      A 67,67 0 0,1 -15,-65 Z
+      M 0,-49 A 49,49 0 1,0 0,49 A 49,49 0 1,0 0,-49 Z
+    " />
+
+    <!-- Внутренняя кайма шестерёнки -->
+    <path id="inner-seam-path" d="
+      M 21.8,-41.2
+      A 16.4,16.4 0 0,0 41.2,-21.8
+      A 46.6,46.6 0 0,1 -21.8,41.2
+      A 16.4,16.4 0 0,0 -41.2,21.8
+      A 46.6,46.6 0 0,1 21.8,-41.2 Z
+    " />
+
+    <mask id="inner-hole-mask">
+      <rect x="-100" y="-100" width="200" height="200" fill="black" />
+      <circle cx="0" cy="0" r="49" fill="white" />
+      <circle cx="38" cy="-38" r="14" fill="black" />
+      <circle cx="-38" cy="38" r="14" fill="black" />
+    </mask>
+
+    <!-- Точные векторные буквы ПРО из logo2.svg -->
+    <g id="word-pro-from-logo" fill-rule="evenodd">
+      <!-- П -->
+      <path d="M 18,32 H 86 V 126 H 67 V 48 H 37 V 126 H 18 Z" />
+      <!-- Р -->
+      <path d="M 101,32 H 138 C 157,32 169,43 169,61 C 169,79 157,90 138,90 H 120 V 126 H 101 Z M 120,48 V 74 H 136 C 145,74 150,69 150,61 C 150,53 145,48 136,48 Z" />
+      <!-- О -->
+      <path d="M 220,30 C 246,30 263,48 263,79 C 263,110 246,128 220,128 C 194,128 177,110 177,79 C 177,48 194,30 220,30 Z M 220,47 C 205,47 197,59 197,79 C 197,99 205,111 220,111 C 235,111 243,99 243,79 C 243,59 235,47 220,47 Z" />
+    </g>
+  </defs>
+
+  <g transform="translate(100, 100)">
+    <!-- 1. Внешняя 3D-толщина шестерёнки -->
+    <use href="#gear-exact" x="8" y="8" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="11" stroke-linejoin="round" />
+
+    <!-- 2. Внешний тонкий тёмный контур и белая кайма -->
+    <use href="#gear-exact" fill="none" stroke="#222222" stroke-width="12" stroke-linejoin="round" />
+    <use href="#gear-exact" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" />
+
+    <!-- 3. Внутренний белый фон -->
+    <circle cx="0" cy="0" r="49" fill="#ffffff" />
+
+    <!-- 4. Внутренняя 3D-стенка закрашена сплошным тёмным цветом вплотную до белой обводки -->
+    <g mask="url(#inner-hole-mask)">
+      <use href="#inner-seam-path" x="6.5" y="6.5" fill="none" stroke="#2b2b2b" stroke-width="13" stroke-linejoin="round" />
+      <use href="#inner-seam-path" x="6.5" y="6.5" fill="#ffffff" />
+      <use href="#inner-seam-path" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" />
+      <use href="#inner-seam-path" fill="none" stroke="#222222" stroke-width="1.3" stroke-linejoin="round" />
+    </g>
+
+    <!-- 5. Корпус шестерёнки и ушки заклёпок -->
+    <use href="#gear-exact" fill="#262626" />
+    <circle cx="38" cy="-38" r="14" fill="#262626" />
+    <circle cx="-38" cy="38" r="14" fill="#262626" />
+
+    <!-- 6. Синяя и зелёная заклёпки -->
+    <circle cx="38" cy="-38" r="8.5" fill="#0088cc" />
+    <circle cx="-38" cy="38" r="8.5" fill="#0ea34d" />
+
+    <!-- 7. Буквы ПРО чуть сдвинуты вправо (-42 вместо -45) -->
+    <g transform="translate(-42, -26) scale(0.32)">
+      <!-- Тень -->
+      <use href="#word-pro-from-logo" x="7" y="8" fill="#222222" />
+      <!-- Основной красный текст -->
+      <use href="#word-pro-from-logo" fill="#d92323" />
+    </g>
+  </g>
+</svg>

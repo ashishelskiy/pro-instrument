@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 220" width="275" height="48">
+
+  <defs>
+    <!-- Точный контур 8-зубой шестерёнки -->
+    <path id="gear-exact" fill-rule="evenodd" d="
+      M -15,-74 Q -15,-82 -7,-82 L 7,-82 Q 15,-82 15,-74 L 15,-65
+      A 67,67 0 0,1 37,-56 L 44,-63 Q 50,-69 56,-63 L 63,-56 Q 69,-50 63,-44 L 56,-37
+      A 67,67 0 0,1 65,-15 L 74,-15 Q 82,-15 82,-7 L 82,7 Q 82,15 74,15 L 65,15
+      A 67,67 0 0,1 56,37 L 63,44 Q 69,50 63,56 L 56,63 Q 50,69 44,63 L 37,56
+      A 67,67 0 0,1 15,65 L 15,74 Q 15,82 7,82 L -7,82 Q -15,82 -15,74 L -15,65
+      A 67,67 0 0,1 -37,56 L -44,63 Q -50,69 -56,63 L -63,56 Q -69,50 -63,44 L -56,37
+      A 67,67 0 0,1 -65,15 L -74,15 Q -82,15 -82,7 L -82,-7 Q -82,-15 -74,-15 L -65,-15
+      A 67,67 0 0,1 -56,-37 L -63,-44 Q -69,-50 -63,-56 L -56,-63 Q -50,-69 -44,-63 L -37,-56
+      A 67,67 0 0,1 -15,-65 Z
+      M 0,-49 A 49,49 0 1,0 0,49 A 49,49 0 1,0 0,-49 Z
+    " />
+
+    <!-- Внутренняя кайма шестерёнки -->
+    <path id="inner-seam-path" d="
+      M 21.8,-41.2
+      A 16.4,16.4 0 0,0 41.2,-21.8
+      A 46.6,46.6 0 0,1 -21.8,41.2
+      A 16.4,16.4 0 0,0 -41.2,21.8
+      A 46.6,46.6 0 0,1 21.8,-41.2 Z
+    " />
+
+    <mask id="inner-hole-mask">
+      <rect x="-100" y="-100" width="200" height="200" fill="black" />
+      <circle cx="0" cy="0" r="49" fill="white" />
+      <circle cx="38" cy="-38" r="14" fill="black" />
+      <circle cx="-38" cy="38" r="14" fill="black" />
+    </mask>
+
+    <!-- Векторные буквы ПРО (кириллица) -->
+    <g id="word-pro" fill-rule="evenodd">
+      <path d="M 18,32 H 86 V 126 H 67 V 48 H 37 V 126 H 18 Z" />
+      <path d="M 101,32 H 138 C 157,32 169,43 169,61 C 169,79 157,90 138,90 H 120 V 126 H 101 Z M 120,48 V 74 H 136 C 145,74 150,69 150,61 C 150,53 145,48 136,48 Z" />
+      <path d="M 220,30 C 246,30 263,48 263,79 C 263,110 246,128 220,128 C 194,128 177,110 177,79 C 177,48 194,30 220,30 Z M 220,47 C 205,47 197,59 197,79 C 197,99 205,111 220,111 C 235,111 243,99 243,79 C 243,59 235,47 220,47 Z" />
+    </g>
+
+    <!-- Векторная надпись -Инструмент -->
+    <g id="word-instrument" fill-rule="evenodd">
+      <path d="M 276,74 H 310 V 91 H 276 Z" />
+      <path d="M 324,32 H 343 V 96 L 380,32 H 399 V 126 H 380 V 62 L 343,126 H 324 Z" />
+      <path d="M 415,56 H 433 V 83 H 460 V 56 H 478 V 126 H 460 V 98 H 433 V 126 H 415 Z" />
+      <path d="M 528,54 C 544,54 555,62 558,77 L 541,80 C 539,72 534,68 528,68 C 517,68 511,76 511,91 C 511,106 517,114 528,114 C 535,114 540,109 542,101 L 559,104 C 555,120 544,128 528,128 C 505,128 492,114 492,91 C 492,68 505,54 528,54 Z" />
+      <path d="M 565,56 H 623 V 71 H 603 V 126 H 585 V 71 H 565 Z" />
+      <path d="M 633,56 H 650 V 64 C 655,57 662,54 671,54 C 689,54 700,68 700,91 C 700,114 689,128 671,128 C 662,128 655,125 651,119 V 150 H 633 Z M 666,69 C 656,69 651,77 651,91 C 651,105 656,113 666,113 C 676,113 682,105 682,91 C 682,77 676,69 666,69 Z" />
+      <path d="M 706,56 H 725 L 741,105 L 756,56 H 775 L 748,131 C 742,147 734,152 720,152 C 715,152 711,151 708,150 L 710,136 C 713,137 715,137 718,137 C 725,137 728,134 731,126 L 732,123 Z" />
+      <path d="M 786,56 H 808 L 825,101 L 842,56 H 864 V 126 H 847 V 79 L 831,122 H 819 L 803,79 V 126 H 786 Z" />
+      <path d="M 911,54 C 933,54 945,68 945,90 V 96 H 896 C 897,108 903,114 914,114 C 922,114 928,111 933,106 L 943,117 C 936,124 926,128 913,128 C 890,128 877,114 877,91 C 877,68 890,54 911,54 Z M 911,68 C 902,68 897,74 896,84 H 927 C 926,74 921,68 911,68 Z" />
+      <path d="M 958,56 H 976 V 83 H 1003 V 56 H 1021 V 126 H 1003 V 98 H 976 V 126 H 958 Z" />
+      <path d="M 1031,56 H 1089 V 71 H 1069 V 126 H 1051 V 71 H 1031 Z" />
+    </g>
+
+    <!-- Векторные буквы РУ для шестерёнки -->
+    <g id="gear-ru" fill-rule="evenodd">
+      <path d="M -32,-19 H -11 C 0,-19 7,-13 7,-3 C 7,7 0,13 -11,13 H -20 V 25 H -32 Z M -20,-9 V 3 H -12 C -7,3 -4,1 -4,-3 C -4,-7 -7,-9 -12,-9 Z" />
+      <path d="M 6,-19 H 18 L 27,2 L 36,-19 H 48 L 30,19 C 26,27 21,30 12,30 C 9,30 6,29 4,29 L 6,20 C 8,20 9,21 11,21 C 15,21 17,19 19,14 L 20,12 Z" />
+    </g>
+  </defs>
+
+  <!-- 1. Объёмная 3D-тень слова ПРО -->
+  <use href="#word-pro" x="6" y="7" fill="#5a5a5a" stroke="#111111" stroke-width="2" stroke-linejoin="round" />
+  <use href="#word-pro" fill="#d92323" stroke="#e5e5e5" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke fill" />
+
+  <!-- 2. Объёмная 3D-тень слова -Инструмент -->
+  <use href="#word-instrument" x="6" y="7" fill="#5a5a5a" stroke="#111111" stroke-width="2" stroke-linejoin="round" />
+  <use href="#word-instrument" fill="#ffffff" stroke="#181818" stroke-width="2" stroke-linejoin="round" paint-order="stroke fill" />
+
+  <!-- 3. Шестерёнка справа (внутренний 3D-объём как в финальном favicon.svg) -->
+  <g transform="translate(1168, 82) scale(0.76)">
+    <!-- Внешний 3D-объём шестерёнки -->
+    <use href="#gear-exact" x="9" y="9" fill="#5a5a5a" stroke="#111111" stroke-width="11" stroke-linejoin="round" paint-order="stroke fill" />
+
+    <!-- Внешний тонкий тёмный контур и белая кайма -->
+    <use href="#gear-exact" fill="none" stroke="#111111" stroke-width="12" stroke-linejoin="round" />
+    <use href="#gear-exact" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" />
+
+    <!-- Внутренний белый фон -->
+    <circle cx="0" cy="0" r="49" fill="#ffffff" />
+
+    <!-- Внутренняя 3D-стенка закрашена сплошным тёмным цветом до белой обводки -->
+    <g mask="url(#inner-hole-mask)">
+      <use href="#inner-seam-path" x="6.5" y="6.5" fill="none" stroke="#2b2b2b" stroke-width="13" stroke-linejoin="round" />
+      <use href="#inner-seam-path" x="6.5" y="6.5" fill="#ffffff" />
+      <use href="#inner-seam-path" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" />
+      <use href="#inner-seam-path" fill="none" stroke="#222222" stroke-width="1.3" stroke-linejoin="round" />
+    </g>
+
+    <!-- Корпус шестерёнки и ушки заклёпок -->
+    <use href="#gear-exact" fill="#262626" />
+    <circle cx="38" cy="-38" r="14" fill="#262626" />
+    <circle cx="-38" cy="38" r="14" fill="#262626" />
+
+    <!-- Синяя и зелёная заклёпки -->
+    <circle cx="38" cy="-38" r="8.5" fill="#0088cc" />
+    <circle cx="-38" cy="38" r="8.5" fill="#0ea34d" />
+
+    <!-- Буквы РУ без изменений -->
+    <g transform="translate(-5, -1) scale(0.88)">
+      <use href="#gear-ru" x="6" y="6.5" fill="#222222" />
+      <use href="#gear-ru" fill="#d92323" stroke="#222222" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke fill" />
+    </g>
+  </g>
+</svg>
