@@ -6,83 +6,41 @@
 {% block content %}
 {% block breadcrumb %}{% endblock %}
 <style>
-@media (max-width: 767.98px) {
-    .categories-scroll {
-        display: flex !important;
-        gap: 8px !important;
-        overflow-x: auto !important;
-        padding-bottom: 4px !important;
-        scrollbar-width: none;
+    .category-tile-hover:hover {
+        border-color: #d82a20 !important;
+        transform: translateY(-2px);
     }
-    .categories-scroll::-webkit-scrollbar {
-        display: none;
-    }
-    .categories-scroll .category-scroll-item {
-        flex: 0 0 112px !important;
-        width: 112px !important;
-        min-width: 112px !important;
-        max-width: 112px !important;
-    }
-    .categories-scroll .category-scroll-item > * {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        height: 88px !important;
-        padding: 8px 6px !important;
-        gap: 6px !important;
-    }
-    .categories-scroll .category-scroll-item > * > * {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        justify-content: center !important;
-        text-align: center !important;
-    }
-    .categories-scroll img {
-        width: 36px !important;
-        height: 36px !important;
-        margin: 0 auto !important;
-    }
-    .categories-scroll h5,
-    .categories-scroll h6,
-    .categories-scroll span,
-    .categories-scroll p,
-    .categories-scroll div[class*="title"],
-    .categories-scroll div[class*="name"] {
-        font-size: 0.74rem !important;
-        line-height: 1.15 !important;
-        white-space: normal !important;
-        word-break: normal !important;
-        overflow-wrap: normal !important;
-        display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-    }
-    .card-img-top {
-        height: 130px !important;
-        padding: 6px !important;
-    }
-    .card-body {
-        padding: 8px !important;
-    }
-}
 
     @media (min-width: 992px) {
-    .row-cols-lg-7 > * {
-        flex: 0 0 auto;
-        width: 14.2857%;
+        .row-cols-lg-7 > * {
+            flex: 0 0 auto;
+            width: 14.2857%;
+        }
     }
-}
 
-
+    @media (max-width: 767.98px) {
+        .card-img-top {
+            height: 130px !important;
+            padding: 6px !important;
+        }
+        .card-body {
+            padding: 8px !important;
+        }
+        .brands-slider {
+            margin-left: -12px !important;
+            margin-right: -12px !important;
+        }
+        .brandsSwiper {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+    }
 </style>
+
 
 {# Десктоп и планшеты: однорядная карусель квадратных карточек категорий #}
 {% if categories %}
-<div class="d-none d-md-block mb-4 position-relative">
+<div class="d-none d-md-block mb-2 position-relative">
     <div id="categoriesCarousel" class="carousel slide" data-bs-ride="false">
         <div class="carousel-inner">
             {% for category in categories %}
@@ -93,8 +51,8 @@
 
                 <div class="col">
                     <a href="{% url 'catalog:category_detail' category.slug %}"
-                       class="text-decoration-none text-dark bg-white border rounded-3 d-flex flex-column align-items-center justify-content-center text-center p-2 h-100 category-tile-hover"
-                       style="min-height: 98px; transition: border-color 0.15s, transform 0.15s;">
+                       class="text-decoration-none text-dark rounded-3 d-flex flex-column align-items-center justify-content-center text-center p-2 h-100 category-tile-hover"
+                       style="min-height: 98px; background-color: #f5f6f8; border: 1px solid transparent; transition: border-color 0.15s, transform 0.15s;">
                         {% if category.image %}
                             <img src="{{ category.image.url }}"
                                  alt=""
@@ -104,7 +62,7 @@
                             <i class="fas {{ category.icon|default:'fa-folder-open' }} mb-2"
                                style="font-size: 26px; color: #d82a20;"></i>
                         {% endif %}
-                        <span class="fw-medium"
+                        <span class="fw-bold"
                               style="font-size: 0.78rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                             {{ category.name }}
                         </span>
@@ -135,12 +93,13 @@
 
 {# Мобильные: горизонтальная скролл-лента категорий #}
 {% if categories %}
-<div class="d-md-none mb-3">
-    <div class="d-flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+<div class="d-md-none mb-2">
+    <div class="d-flex gap-2 overflow-x-auto"
+     style="margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
         {% for category in categories %}
             <a href="{% url 'catalog:category_detail' category.slug %}"
-               class="text-decoration-none text-dark bg-white border rounded-3 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0 p-2"
-               style="width: 108px; height: 86px;">
+               class="text-decoration-none text-dark rounded-3 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0 p-2"
+               style="width: 108px; height: 86px; background-color: #f5f6f8;">
                 {% if category.image %}
                     <img src="{{ category.image.url }}"
                          alt=""
@@ -150,10 +109,12 @@
                     <i class="fas {{ category.icon|default:'fa-folder-open' }} mb-1"
                        style="font-size: 24px; color: #d82a20;"></i>
                 {% endif %}
-                <span style="font-size: 0.72rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                <span class="fw-bold"
+                      style="font-size: 0.72rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                     {{ category.name }}
                 </span>
             </a>
+
         {% endfor %}
     </div>
 </div>
