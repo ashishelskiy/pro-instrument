@@ -133,6 +133,32 @@
 </div>
 {% endif %}
 
+{# Мобильные: горизонтальная скролл-лента категорий #}
+{% if categories %}
+<div class="d-md-none mb-3">
+    <div class="d-flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+        {% for category in categories %}
+            <a href="{% url 'catalog:category_detail' category.slug %}"
+               class="text-decoration-none text-dark bg-white border rounded-3 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0 p-2"
+               style="width: 108px; height: 86px;">
+                {% if category.image %}
+                    <img src="{{ category.image.url }}"
+                         alt=""
+                         style="width: 34px; height: 34px; object-fit: contain;"
+                         class="mb-1">
+                {% else %}
+                    <i class="fas {{ category.icon|default:'fa-folder-open' }} mb-1"
+                       style="font-size: 24px; color: #d82a20;"></i>
+                {% endif %}
+                <span style="font-size: 0.72rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    {{ category.name }}
+                </span>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 <div class="row">
     <aside class="col-lg-3 d-none d-lg-block">
         {# КАТЕГОРИИ #}
