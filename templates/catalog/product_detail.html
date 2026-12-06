@@ -14,393 +14,502 @@
 {% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-6">
-        <img src="{{ product.display_image_url }}" class="img-fluid" alt="{{ product.name }}">
+<style>
+    /* Основное фото товара */
+    .product-main-image-box {
+        background-color: #ffffff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 260px;
+        padding: 12px;
+    }
+    @media (min-width: 768px) {
+        .product-main-image-box {
+            height: 380px;
+            padding: 20px;
+        }
+    }
+    .product-main-image-box img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+    }
 
-        <!-- Дополнительные изображения -->
-        {% if product.images.all %}
-            <div class="row row-cols-4 g-1 mt-3" style="max-width: 420px;">
-                {% for image in product.images.all %}
-                <div class="col">
-                    <img src="{{ image.display_image_url }}" class="img-thumbnail" alt="{{ product.name }}" style="height: 100px; object-fit: cover; cursor: pointer;" onclick="document.querySelector('.img-fluid').src=this.src">
-                </div>
-                {% endfor %}
+    /* Горизонтальная лента миниатюр в 1 ряд */
+    .product-thumbs-track {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .product-thumbs-track::-webkit-scrollbar {
+        display: none;
+    }
+    .product-thumb-btn {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+        padding: 4px;
+        border-radius: 10px;
+        border: 1.5px solid #e9ecef;
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: border-color 0.15s;
+    }
+    .product-thumb-btn.active,
+    .product-thumb-btn:hover {
+        border-color: #d82a20;
+    }
+    .product-thumb-btn img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    /* Компактные кнопки «Избранное» и «Сравнение» */
+    .product-icon-action {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        background-color: #ffffff;
+        color: #6c757d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .product-icon-action:hover {
+        background-color: #f8f9fa;
+        color: #1c2126;
+    }
+    .product-icon-action.active {
+        border-color: #dee2e6;
+        background-color: #ffffff;
+        color: #d82a20;
+    }
+
+    /* Сворачиваемое описание */
+    .product-description-box {
+        position: relative;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+    .product-description-box.is-collapsed {
+        max-height: 135px;
+    }
+    .product-description-box.is-collapsed::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #ffffff);
+        pointer-events: none;
+    }
+
+    /* Адаптация похожих товаров на мобильном */
+    @media (max-width: 767.98px) {
+        .card-img-top {
+            height: 130px !important;
+            padding: 6px !important;
+        }
+        .card-body {
+            padding: 8px !important;
+        }
+    }
+</style>
+
+<div class="py-3 py-lg-4">
+    <div class="row g-3 g-lg-5">
+        {# Левая колонка: главное фото + 1 ряд миниатюр #}
+        <div class="col-md-6">
+            <div class="product-main-image-box mb-2 mb-md-3">
+                <img src="{{ product.display_image_url }}" id="mainProductImage" alt="{{ product.name }}">
             </div>
-        {% endif %}
-    </div>
 
-    <div class="col-md-6">
-        <h1 class="fw-normal" style="font-size: 1.6rem;">{{ product.name }}</h1>
-        <p class="text-muted" style="font-size: 0.85rem;">Артикул: {{ product.article }}</p>
-
-        {% if product.brand %}
-        <p>Бренд: <strong>{{ product.brand.name }}</strong></p>
-        {% endif %}
-
-        <!-- Цена -->
-        <div class="price mb-3">
-            <span class="product-detail-price">{{ product.price }} ₽</span>
-            {% if product.old_price %}
-            <del class="product-detail-old-price">{{ product.old_price }} ₽</del>
-            {% endif %}
-        </div>
-
-        <!-- Статус -->
-        <div class="availability mb-3">
-            {% if product.in_stock %}
-            <span class="product-detail-stock in-stock">
-                <i class="fas fa-check-circle"></i> В наличии
-            </span>
-            {% else %}
-            <span class="product-detail-stock on-order">
-                <i class="fas fa-clock"></i> Под заказ
-            </span>
-            {% endif %}
-        </div>
-
-        <!-- Кнопки: количество + корзина/уведомить + избранное + сравнение -->
-        <div class="product-actions d-flex gap-2 flex-wrap align-items-center">
-
-            {% if product.in_stock %}
-                {# Количество #}
-                <div class="quantity-selector">
-                    <button type="button" class="quantity-selector__btn" onclick="changeQuantity(-1)">
-                        <i class="fas fa-minus"></i>
+            {% if product.images.all %}
+                <div class="product-thumbs-track">
+                    <button type="button"
+                            class="product-thumb-btn active"
+                            onclick="switchProductImage(this, '{{ product.display_image_url }}')">
+                        <img src="{{ product.display_image_url }}" alt="{{ product.name }}">
                     </button>
-                    <input type="number"
+                    {% for image in product.images.all %}
+                        <button type="button"
+                                class="product-thumb-btn"
+                                onclick="switchProductImage(this, '{{ image.display_image_url }}')">
+                            <img src="{{ image.display_image_url }}" alt="{{ product.name }}">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {# Правая колонка: название, цена, кнопки покупки и характеристики #}
+        <div class="col-md-6">
+            <h4 class="fw-bold mb-2">{{ product.name }}</h4>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mb-3">
+                {% if product.article %}
+                    <span>Артикул: <strong class="text-dark fw-medium">{{ product.article }}</strong></span>
+                {% endif %}
+                {% if product.brand %}
+                    <span>Бренд: <strong class="text-dark fw-medium">{{ product.brand.name }}</strong></span>
+                {% endif %}
+            </div>
+
+            {# Цена и наличие #}
+            <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+                <span class="fw-bold fs-4 text-dark">{{ product.price }} ₽</span>
+                {% if product.old_price %}
+                    <del class="text-muted">{{ product.old_price }} ₽</del>
+                {% endif %}
+
+                {% if product.in_stock %}
+                    <span class="text-success small fw-medium ms-auto ms-sm-2">
+                        <i class="fas fa-check-circle"></i> В наличии
+                    </span>
+                {% else %}
+                    <span class="text-muted small fw-medium ms-auto ms-sm-2">
+                        <i class="fas fa-clock"></i> Под заказ
+                    </span>
+                {% endif %}
+            </div>
+
+            {# Единый ряд кнопок покупки #}
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-4">
+                {% if product.in_stock %}
+                    {# Степпер количества #}
+                    <div class="input-group flex-shrink-0" style="width: 116px; height: 44px;">
+                        <button type="button" class="btn btn-light border px-2" onclick="changeQuantity(-1)">
+                            <i class="fas fa-minus small"></i>
+                        </button>
+                        <input type="number"
                            id="productQuantity"
-                           class="quantity-selector__input"
+                           class="form-control text-center px-1 py-0 fw-medium"
+                           style="height: 44px;"
                            value="1"
                            min="1"
                            max="999">
-                    <button type="button" class="quantity-selector__btn" onclick="changeQuantity(1)">
-                        <i class="fas fa-plus"></i>
-                    </button>
-                </div>
+                        <button type="button" class="btn btn-light border px-2" onclick="changeQuantity(1)">
+                            <i class="fas fa-plus small"></i>
+                        </button>
+                    </div>
 
-                {# Кнопка «В корзину» #}
-                <form method="post" action="{% url 'cart:cart_add' product.id %}" id="addToCartForm">
-                    {% csrf_token %}
-                    <input type="hidden" name="quantity" id="quantityInput" value="1">
-                    <button type="submit" class="btn-cart">
-                        <i class="fas fa-shopping-cart"></i> В корзину
-                    </button>
-                </form>
-            {% else %}
-                {% if product.id in user_stock_notification_ids %}
-                    <form method="post" action="{% url 'users:stock_notification_remove_by_product' product.id %}">
+                    {# Кнопка «В корзину» #}
+                    <form method="post" action="{% url 'cart:cart_add' product.id %}" id="addToCartForm" class="flex-grow-1" style="min-width: 140px;">
                         {% csrf_token %}
-                        <button type="submit" class="btn-cart" style="background: #adb5bd;">
-                            <i class="fas fa-times"></i> Отписаться
+                        <input type="hidden" name="quantity" id="quantityInput" value="1">
+                        <button type="submit"
+                                class="btn w-100 fw-medium d-inline-flex align-items-center justify-content-center gap-2"
+                                style="background-color: #d82a20; color: #fff; height: 44px;">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>В корзину</span>
                         </button>
                     </form>
                 {% else %}
-                    <form>
+                    {% if product.id in user_stock_notification_ids %}
+                        <form method="post" action="{% url 'users:stock_notification_remove_by_product' product.id %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-secondary w-100 fw-medium"
+                                    style="height: 44px;">
+                                <i class="fas fa-times me-1"></i> Отписаться
+                            </button>
+                        </form>
+                    {% else %}
                         <button type="button"
-                                class="btn-cart"
-                                style="background: #666;"
+                                class="btn btn-secondary flex-grow-1 fw-medium"
+                                style="height: 44px;"
                                 data-bs-toggle="modal"
                                 data-bs-target="#stockModalDetail">
-                            <i class="fas fa-bell"></i> Уведомить
+                            <i class="fas fa-bell me-1"></i> Уведомить
                         </button>
-                    </form>
+                    {% endif %}
                 {% endif %}
-            {% endif %}
 
-            {# Избранное #}
-            {% if product.id in user_favorite_ids %}
-                <form method="post" action="{% url 'users:favorite_remove' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-fav btn-fav--active" title="Удалить из избранного">
-                        <i class="fas fa-heart"></i>
-                    </button>
-                </form>
-            {% else %}
-                <form method="post" action="{% url 'users:favorite_add' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-fav" title="В избранное">
-                        <i class="far fa-heart"></i>
-                    </button>
-                </form>
-            {% endif %}
+                {# Избранное и Сравнение в одном ряду #}
+                <div class="d-flex gap-2 flex-shrink-0">
+                    {% if product.id in user_favorite_ids %}
+                        <form method="post" action="{% url 'users:favorite_remove' product.id %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="product-icon-action active" title="Удалить из избранного">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'users:favorite_add' product.id %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="product-icon-action" title="В избранное">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </form>
+                    {% endif %}
 
-            {# Сравнение #}
-            {% if product.id in user_comparison_ids %}
-                <form method="post" action="{% url 'users:comparison_remove' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-fav btn-fav--active" title="Удалить из сравнения">
-                        <i class="fas fa-chart-simple"></i>
-                    </button>
-                </form>
-            {% else %}
-                <form method="post" action="{% url 'users:comparison_add' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-fav" title="В сравнение">
-                        <i class="fas fa-chart-simple"></i>
-                    </button>
-                </form>
-            {% endif %}
-
-        </div>
-
-        <script>
-        function changeQuantity(delta) {
-            const input = document.getElementById('productQuantity');
-            const quantityInput = document.getElementById('quantityInput');
-            let value = parseInt(input.value) || 1;
-            value = Math.max(1, Math.min(999, value + delta));
-            input.value = value;
-            quantityInput.value = value;
-        }
-
-        // Синхронизация при ручном вводе
-        document.getElementById('productQuantity')?.addEventListener('input', function() {
-            const quantityInput = document.getElementById('quantityInput');
-            let value = parseInt(this.value) || 1;
-            value = Math.max(1, Math.min(999, value));
-            this.value = value;
-            quantityInput.value = value;
-        });
-        </script>
-
-        <!-- Характеристики -->
-        <h5 class="mt-4 mb-3">Технические характеристики</h5>
-        <div class="characteristics-list">
-            {% for prop in properties %}
-            <div class="characteristic-item">
-                <span class="characteristic-name">{{ prop.name }}</span>
-                <span class="characteristic-line"></span>
-                <span class="characteristic-value">{{ prop.value }}</span>
+                    {% if product.id in user_comparison_ids %}
+                        <form method="post" action="{% url 'users:comparison_remove' product.id %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="product-icon-action active" title="Удалить из сравнения">
+                                <i class="fas fa-chart-simple"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'users:comparison_add' product.id %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="product-icon-action" title="В сравнение">
+                                <i class="fas fa-chart-simple"></i>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
-            {% endfor %}
-        </div>
 
-        {# ДОКУМЕНТАЦИЯ #}
-        {% if product.certificates.exists %}
-            <div class="mt-4 pt-3" style="border-top: 1px solid #eee;">
-                <h5 class="mb-3">Документация</h5>
-
-                <div class="docs-list">
-                    {% for cert in product.certificates.all %}
-                        {% with name_lower=cert.name|lower %}
-                        <p class="mb-2">
-                            <em class="fa fa-file" style="margin-top: -3px;"></em>
-
-                            {% if cert.file %}
-                                <a href="{{ cert.file.url }}"
-                                   target="_blank"
-                                   rel="noopener"
-                                   style="padding-left: 10px;">
-                                    {{ cert.name }}
-                                </a>
-                            {% elif cert.url %}
-                                <a href="{{ cert.url }}"
-                                   target="_blank"
-                                   rel="noopener"
-                                   style="padding-left: 10px;">
-                                    {{ cert.name }}
-
-                                    {# стрелочка «внешняя ссылка» — только для реестров #}
-                                    {% if 'сертификат' in name_lower or 'декларац' in name_lower %}
-                                        <svg style="width: 12px; height: 12px; min-width: 12px; margin-left: 6px; vertical-align: -1px; fill: none; stroke: currentColor;"
-                                             viewBox="0 0 24 24" stroke-width="2"
-                                             stroke-linecap="round" stroke-linejoin="round"
-                                             aria-hidden="true">
-                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                            <polyline points="15 3 21 3 21 9"></polyline>
-                                            <line x1="10" y1="14" x2="21" y2="3"></line>
-                                        </svg>
-                                    {% endif %}
-                                </a>
-                            {% else %}
-                                {# ни файла, ни ссылки — просто текст #}
-                                <span style="padding-left: 10px;">{{ cert.name }}</span>
-                            {% endif %}
-
-                            {# дополнительная инфа: номер и срок — тихо, серым #}
-                            {% if cert.number or cert.valid_until %}
-                                <span class="text-muted small" style="margin-left: 6px;">
-                                    {% if cert.number %}№ {{ cert.number }}{% endif %}
-                                    {% if cert.valid_until %}· до {{ cert.valid_until|date:"d.m.Y" }}{% endif %}
-                                </span>
-                            {% endif %}
-                        </p>
-                        {% endwith %}
+            {# Технические характеристики #}
+            {% if properties %}
+                <h6 class="fw-bold mt-4 mb-3">Технические характеристики</h6>
+                <div class="characteristics-list">
+                    {% for prop in properties %}
+                    <div class="characteristic-item">
+                        <span class="characteristic-name">{{ prop.name }}</span>
+                        <span class="characteristic-line"></span>
+                        <span class="characteristic-value">{{ prop.value }}</span>
+                    </div>
                     {% endfor %}
                 </div>
-            </div>
-        {% elif product.no_certificate_required %}
-            <div class="mt-4 pt-3" style="border-top: 1px solid #eee;">
-                <h6 class="mb-2">Сертификация</h6>
-                <p class="text-muted small mb-0">
-                    <i class="fas fa-info-circle"></i>
-                    Товар не подлежит обязательной сертификации
-                </p>
-            </div>
-        {% endif %}
-    </div>
-</div>
+            {% endif %}
 
-<!-- Описание -->
-{% if product.description %}
-<div class="row mt-5">
-    <div class="col-12">
-        <h3>Описание</h3>
-        <p>{{ product.description|linebreaks }}</p>
-    </div>
-</div>
-{% endif %}
-
-<!-- Похожие товары -->
-{% if related_products %}
-<div class="row mt-5">
-    <div class="col-lg-9">
-        <h3>Похожие товары</h3>
-        <div class="row">
-            {% for product in related_products %}
-            <div class="col-6 col-md-4 col-lg-3 mb-4">
-                <div class="card h-100 product-card d-flex flex-column">
-
-                    <a href="{% url 'catalog:product_detail' product.slug %}" class="text-decoration-none">
-                        <img src="{{ product.display_image_url  }}" class="card-img-top" alt="{{ product.name }}" style="height: 180px; object-fit: contain; padding: 10px;">
-                    </a>
-
-                    <div class="card-body d-flex flex-column">
-                        <a href="{% url 'catalog:product_detail' product.slug %}" class="text-decoration-none">
-                            <h5 class="product-title">{{ product.name }}</h5>
-                        </a>
-
-                        <div class="mb-1">
-                            <span class="product-price">{{ product.price }} ₽</span>
-                            {% if product.old_price %}
-                                <br><span class="product-old-price">{{ product.old_price }} ₽</span>
-                            {% endif %}
-                        </div>
-
-                        {% if product.article %}
-                            <div class="product-article">Арт: {{ product.article }}</div>
-                        {% endif %}
-
-                        <div class="mb-1">
-                            {% if product.in_stock %}
-                                <span class="product-stock in-stock"><i class="fas fa-check-circle"></i> В наличии</span>
-                            {% else %}
-                                <span class="product-stock on-order"><i class="fas fa-clock"></i> Под заказ</span>
-                            {% endif %}
-                        </div>
-
-                        <div class="d-flex gap-2 mt-auto">
-                            {% if product.in_stock %}
-                                <form method="post" action="{% url 'cart:cart_add' product.id %}" class="flex-grow-1">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn-cart w-100">
-                                        <i class="fas fa-shopping-cart"></i> В корзину
-                                    </button>
-                                </form>
-                            {% else %}
-                                {% if product.id in user_stock_notification_ids %}
-                                    <form method="post" action="{% url 'users:stock_notification_remove_by_product' product.id %}" class="w-100">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn-cart w-100" style="background: #adb5bd;">
-                                            <i class="fas fa-times"></i> Отписаться
-                                        </button>
-                                    </form>
+            {# Документация #}
+            {% if product.certificates.exists %}
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="fw-bold mb-3">Документация</h6>
+                    <div class="docs-list">
+                        {% for cert in product.certificates.all %}
+                            {% with name_lower=cert.name|lower %}
+                            <p class="mb-2">
+                                <em class="fa fa-file text-muted" style="margin-top: -3px;"></em>
+                                {% if cert.file %}
+                                    <a href="{{ cert.file.url }}" target="_blank" rel="noopener" style="padding-left: 10px;">
+                                        {{ cert.name }}
+                                    </a>
+                                {% elif cert.url %}
+                                    <a href="{{ cert.url }}" target="_blank" rel="noopener" style="padding-left: 10px;">
+                                        {{ cert.name }}
+                                        {% if 'сертификат' in name_lower or 'декларац' in name_lower %}
+                                            <svg style="width: 12px; height: 12px; min-width: 12px; margin-left: 6px; vertical-align: -1px; fill: none; stroke: currentColor;"
+                                                 viewBox="0 0 24 24" stroke-width="2"
+                                                 stroke-linecap="round" stroke-linejoin="round"
+                                                 aria-hidden="true">
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                <polyline points="15 3 21 3 21 9"></polyline>
+                                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                                            </svg>
+                                        {% endif %}
+                                    </a>
                                 {% else %}
-                                    <button type="button"
-                                            class="btn-cart w-100"
-                                            style="background: #666;"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#stockModal{{ product.id }}">
-                                        <i class="fas fa-bell"></i> Уведомить
-                                    </button>
+                                    <span style="padding-left: 10px;">{{ cert.name }}</span>
                                 {% endif %}
-                            {% endif %}
 
-                            {% if product.id in user_favorite_ids %}
-                                <form method="post" action="{% url 'users:favorite_remove' product.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn-fav btn-fav--active" title="Удалить из избранного">
-                                        <i class="fas fa-heart"></i>
-                                    </button>
-                                </form>
-                            {% else %}
-                                <form method="post" action="{% url 'users:favorite_add' product.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn-fav" title="В избранное">
-                                        <i class="far fa-heart"></i>
-                                    </button>
-                                </form>
-                            {% endif %}
-                        </div>
+                                {% if cert.number or cert.valid_until %}
+                                    <span class="text-muted small" style="margin-left: 6px;">
+                                        {% if cert.number %}№ {{ cert.number }}{% endif %}
+                                        {% if cert.valid_until %}· до {{ cert.valid_until|date:"d.m.Y" }}{% endif %}
+                                    </span>
+                                {% endif %}
+                            </p>
+                            {% endwith %}
+                        {% endfor %}
                     </div>
                 </div>
+            {% elif product.no_certificate_required %}
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="fw-bold mb-2">Сертификация</h6>
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        Товар не подлежит обязательной сертификации
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 
-                {# Модалка для уведомления — своя для каждого товара #}
-                {% if not product.in_stock %}
-                    <div class="modal fade" id="stockModal{{ product.id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="post" action="{% url 'users:stock_notification_add' product.id %}">
-                                    {% csrf_token %}
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Уведомить о поступлении</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p class="mb-3">Товар: <strong>{{ product.name|truncatechars:60 }}</strong></p>
-                                        <label class="form-label">Email</label>
-                                        <input type="email" name="email" class="form-control" required
-                                               placeholder="your@email.com"
-                                               value="{{ user.email|default:'' }}">
-                                        <p class="text-muted small mt-2 mb-0">
-                                            Мы пришлём письмо, когда товар появится в наличии.
-                                        </p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                                        <button type="submit" class="btn btn-danger">Подписаться</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
+    {# Описание со сворачиванием #}
+    {% if product.description %}
+    <div class="mt-4 mt-lg-5 pt-3 border-top">
+        <h5 class="fw-bold mb-3">Описание</h5>
+        <div id="productDescriptionBox" class="product-description-box">
+            {{ product.description|linebreaks }}
+        </div>
+        <button type="button"
+                id="toggleDescriptionBtn"
+                class="btn btn-link p-0 mt-2 text-decoration-none fw-medium d-none"
+                style="color: #d82a20;"
+                onclick="toggleProductDescription()">
+            Читать полностью
+        </button>
+    </div>
+    {% endif %}
+    {# Похожие товары #}
+    {% if related_products %}
+    <div class="mt-4 mt-lg-5 pt-3 border-top">
+        <h5 class="fw-bold mb-3">Похожие товары</h5>
+        <div class="row g-2 g-md-3">
+            {% for product in related_products %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    {% include 'catalog/_product_card.html' %}
+                </div>
             {% endfor %}
         </div>
     </div>
+    {% endif %}
 </div>
-{% endif %}
 
 {# Модалка для уведомления о поступлении (для основного товара) #}
 {% if not product.in_stock %}
     <div class="modal fade" id="stockModalDetail" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <form method="post" action="{% url 'users:stock_notification_add' product.id %}">
                     {% csrf_token %}
                     <div class="modal-header">
-                        <h5 class="modal-title">Уведомить о поступлении</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <h5 class="modal-title fw-bold">Уведомить о поступлении</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="mb-3">Товар: <strong>{{ product.name }}</strong></p>
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" required
-                               placeholder="your@email.com"
-                               value="{{ user.email|default:'' }}">
+                        <p class="mb-3 small text-muted">Товар: <strong class="text-dark">{{ product.name|truncatechars:60 }}</strong></p>
+                        <div class="form-floating">
+                            <input type="email"
+                                   name="email"
+                                   id="stockEmailDetail"
+                                   class="form-control"
+                                   required
+                                   placeholder=" "
+                                   value="{{ user.email|default:'' }}">
+                            <label for="stockEmailDetail">Email</label>
+                        </div>
                         <p class="text-muted small mt-2 mb-0">
                             Мы пришлём письмо, когда товар появится в наличии.
                         </p>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                        <button type="submit" class="btn btn-danger">Подписаться</button>
+                        <button type="button"
+                                class="btn btn-light border-0 text-dark px-3"
+                                style="background-color: #f1f3f5;"
+                                data-bs-dismiss="modal">
+                            Отмена
+                        </button>
+                        <button type="submit"
+                                class="btn fw-medium px-4"
+                                style="background-color: #d82a20; color: #fff;">
+                            Подписаться
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 {% endif %}
+
+{# Модалки для похожих товаров #}
+{% if related_products %}
+    {% for rel_product in related_products %}
+        {% if not rel_product.in_stock %}
+            <div class="modal fade" id="stockModal{{ rel_product.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{% url 'users:stock_notification_add' rel_product.id %}">
+                            {% csrf_token %}
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Уведомить о поступлении</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="mb-3 small text-muted">Товар: <strong class="text-dark">{{ rel_product.name|truncatechars:60 }}</strong></p>
+                                <div class="form-floating">
+                                    <input type="email"
+                                           name="email"
+                                           id="stockEmailRel{{ rel_product.id }}"
+                                           class="form-control"
+                                           required
+                                           placeholder=" "
+                                           value="{{ user.email|default:'' }}">
+                                    <label for="stockEmailRel{{ rel_product.id }}">Email</label>
+                                </div>
+                                <p class="text-muted small mt-2 mb-0">
+                                    Мы пришлём письмо, когда товар появится в наличии.
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button"
+                                        class="btn btn-light border-0 text-dark px-3"
+                                        style="background-color: #f1f3f5;"
+                                        data-bs-dismiss="modal">
+                                    Отмена
+                                </button>
+                                <button type="submit"
+                                        class="btn fw-medium px-4"
+                                        style="background-color: #d82a20; color: #fff;">
+                                    Подписаться
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<script>
+function switchProductImage(btn, src) {
+    const mainImg = document.getElementById('mainProductImage');
+    if (mainImg) mainImg.src = src;
+    document.querySelectorAll('.product-thumb-btn').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function changeQuantity(delta) {
+    const input = document.getElementById('productQuantity');
+    const quantityInput = document.getElementById('quantityInput');
+    if (!input || !quantityInput) return;
+    let value = parseInt(input.value) || 1;
+    value = Math.max(1, Math.min(999, value + delta));
+    input.value = value;
+    quantityInput.value = value;
+}
+
+document.getElementById('productQuantity')?.addEventListener('input', function() {
+    const quantityInput = document.getElementById('quantityInput');
+    let value = parseInt(this.value) || 1;
+    value = Math.max(1, Math.min(999, value));
+    this.value = value;
+    if (quantityInput) quantityInput.value = value;
+});
+
+function toggleProductDescription() {
+    const box = document.getElementById('productDescriptionBox');
+    const btn = document.getElementById('toggleDescriptionBtn');
+    if (!box || !btn) return;
+    const isCollapsed = box.classList.toggle('is-collapsed');
+    btn.textContent = isCollapsed ? 'Читать полностью' : 'Свернуть';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const box = document.getElementById('productDescriptionBox');
+    const btn = document.getElementById('toggleDescriptionBtn');
+    if (box && btn && box.scrollHeight > 145) {
+        box.classList.add('is-collapsed');
+        btn.classList.remove('d-none');
+    }
+});
+</script>
 {% endblock %}
