@@ -4,8 +4,9 @@
 {% block title %}Избранное - PRO-инструмент{% endblock %}
 
 {% block breadcrumb_extra %}
-    Избранное
+    <li class="breadcrumb-item active">Избранное</li>
 {% endblock %}
+
 
 {% block content %}
 <style>
@@ -33,31 +34,29 @@
     }
 </style>
 
-<div class="card shadow-sm border-0">
-    <div class="card-body px-0 py-3 p-lg-4">
-        <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
-            <h4 class="fw-bold mb-3">Избранное</h4>
-        </div>
-
-        {% if favorites %}
-            <div class="row g-2 g-md-3">
-                {% for product in favorites %}
-                    <div class="col-6 col-md-4 col-xl-3">
-                        {% include 'catalog/_product_card.html' %}
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="text-center py-4 py-lg-5">
-                <p class="text-muted mb-3">В избранном пока нет товаров</p>
-                <a href="{% url 'catalog:index' %}"
-                   class="btn fw-medium px-4 text-decoration-none"
-                   style="background-color: #d82a20; color: #fff;">
-                    Перейти в каталог
-                </a>
-            </div>
-        {% endif %}
+<div class="card-body px-0 py-3 p-lg-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 mb-lg-4">
+        <h4 class="fw-bold mb-3">Избранное</h4>
     </div>
+
+    {% if favorites %}
+        <div class="row g-2 g-md-3">
+            {% for product in favorites %}
+                <div class="col-6 col-md-4 col-xl-3">
+                    {% include 'catalog/_product_card.html' %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4 py-lg-5">
+            <p class="text-muted mb-3">В избранном пока нет товаров</p>
+            <a href="{% url 'catalog:index' %}"
+               class="btn fw-medium px-4 text-decoration-none"
+               style="background-color: #d82a20; color: #fff;">
+                Перейти в каталог
+            </a>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}
 
