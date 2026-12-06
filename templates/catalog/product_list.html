@@ -13,178 +13,405 @@
 {% endblock %}
 
 {% block content %}
-<h1 class="fw-normal mb-4" style="color: #1c2126; font-size: 1.6rem;">
-    {{ category.name }}
-</h1>
-{% if subcategories %}
-<div class="row g-3 mb-4">
-    {% for subcategory in subcategories %}
-    <div class="col-lg-4 col-md-6">
-        <a href="{% url 'catalog:category_detail' subcategory.slug %}" class="text-decoration-none">
-            <div class="card category-card-horizontal">
-                <div class="category-card-inner">
-                    <div class="category-image-wrapper-horizontal">
-                        {% if subcategory.image %}
-                            <img src="{{ subcategory.image.url }}" alt="{{ subcategory.name }}">
-                        {% else %}
-                            <div class="category-image-placeholder-horizontal">
-                                <i class="fas {{ subcategory.icon|default:'fa-folder-open' }}"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-                    <div class="category-content">
-                        <h5 class="category-title">{{ subcategory.name }}</h5>
-                    </div>
+<style>
+    /* Компактные подкатегории */
+    .subcat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 4px;
+        text-decoration: none !important;
+        color: #1c2126;
+        border-bottom: 1px solid #f1f3f5;
+        transition: background-color 0.15s, color 0.15s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .subcat-item:hover,
+    .subcat-item:focus,
+    .subcat-item:active {
+        color: #d82a20;
+        text-decoration: none !important;
+    }
+    .subcat-item__icon {
+        width: 38px;
+        height: 38px;
+        padding: 6px;
+        border-radius: 10px;
+        background-color: #f8f9fa;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .subcat-item__icon img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    @media (min-width: 768px) {
+        .subcat-item {
+            border-bottom: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            background-color: #f8f9fa;
+            height: 100%;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .subcat-item:hover {
+            background-color: #f1f3f5;
+            transform: translateY(-2px);
+        }
+        .subcat-item__icon {
+            width: 48px;
+            height: 48px;
+            padding: 8px;
+            background-color: #ffffff;
+        }
+    }
+
+    /* Панель управления (50/50 на мобильном, компактно на ПК) */
+        .toolbar-pill {
+        background-color: #f1f3f5;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: #1c2126;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        transition: background-color 0.15s, border-color 0.15s;
+    }
+    .toolbar-pill:hover,
+    .toolbar-pill:focus,
+    .toolbar-pill.show {
+        background-color: #e9ecef;
+        color: #1c2126;
+        box-shadow: none;
+    }
+    .custom-dropdown-menu {
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 6px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        min-width: 100%;
+        width: 100%;
+    }
+    .custom-dropdown-menu .dropdown-item {
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.88rem;
+        color: #1c2126;
+        background-color: transparent;
+        white-space: nowrap;
+    }
+    .custom-dropdown-menu .dropdown-item:hover {
+        background-color: #f8f9fa;
+    }
+    .custom-dropdown-menu .dropdown-item.active {
+        background-color: transparent !important;
+        color: #d82a20 !important;
+        font-weight: 600;
+    }
+
+    /* Компактное фото карточки на мобильном, чтобы кнопки влезали в первый экран */
+    @media (max-width: 767.98px) {
+        .card-img-top {
+            height: 130px !important;
+            padding: 6px !important;
+        }
+        .card-body {
+            padding: 8px !important;
+        }
+    }
+</style>
+
+<div class="py-3 py-lg-4">
+    <div class="row g-0 g-lg-4">
+        {# Фильтры: левая колонка на ПК, полноразмерная панель на мобильном #}
+        <div class="col-lg-3">
+            <div class="offcanvas-lg offcanvas-start w-100" style="max-width: 420px;" tabindex="-1" id="filtersOffcanvas" aria-labelledby="filtersOffcanvasLabel">
+                <div class="offcanvas-header border-bottom py-3">
+                    <h5 class="offcanvas-title fw-bold" id="filtersOffcanvasLabel">Фильтры</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filtersOffcanvas" aria-label="Закрыть"></button>
                 </div>
-            </div>
-        </a>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-<div class="row">
-    <!-- Фильтры - левая колонка -->
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">
-                <h5>Фильтры</h5>
-            </div>
-            <div class="card-body">
-                <form method="get">
-                    <!-- Цена -->
-                    <div class="mb-3">
-                        <label class="form-label">Цена</label>
-                        <div class="row">
-                            <div class="col-6">
-                                <input type="number" class="form-control" name="min_price" placeholder="от" value="{{ request.GET.min_price }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="number" class="form-control" name="max_price" placeholder="до" value="{{ request.GET.max_price }}">
-                            </div>
-                        </div>
-                    </div>
+                <div class="offcanvas-body p-3 p-lg-0">
+                    <div class="card border-0 border-lg rounded-3 w-100">
+                        <div class="card-body p-0 p-lg-3">
+                            <h6 class="fw-bold mb-3 d-none d-lg-block">Фильтры</h6>
+                            <form method="get">
+                                {% if request.GET.sort %}
+                                    <input type="hidden" name="sort" value="{{ request.GET.sort }}">
+                                {% endif %}
+                                {% if request.GET.q %}
+                                    <input type="hidden" name="q" value="{{ request.GET.q }}">
+                                {% endif %}
 
-                    <!-- Бренды -->
-                    {% if brands %}
-                    <div class="mb-3">
-                        <label class="form-label">Бренд</label>
-                        {% for brand in brands %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="brand" value="{{ brand.slug }}"
-                                   {% if request.GET.brand == brand.slug %}checked{% endif %}>
-                            <label class="form-check-label">{{ brand.name }}</label>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-
-                    <!-- Характеристики -->
-                    {% for prop in filter_properties %}
-                    <div class="mb-3">
-                        <label class="form-label">{{ prop.name }}</label>
-                        {% for value in prop.values %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox"
-                                   name="{{ prop.name }}"
-                                   value="{{ value }}"
-                                   {% if value in selected_filters|get_item:prop.name %}checked{% endif %}>
-                            <label class="form-check-label">{{ value }}</label>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endfor %}
-
-                    <button type="submit" class="btn w-100" style="background-color: #BD0000; color: #ffffff; border: none;">Применить</button>
-                    <a href="?" class="btn btn-secondary w-100 mt-2">Сбросить</a>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Товары - правая колонка -->
-    <div class="col-md-9">
-        <!-- Заголовок с товарами -->
-        <div class="d-flex justify-content-start mb-4">
-            <div>
-                <select class="form-select" onchange="window.location.href=this.value">
-                    <option value="?sort=-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>По новизне</option>
-                    <option value="?sort=price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>По возрастанию цены</option>
-                    <option value="?sort=price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>По убыванию цены</option>
-                    <option value="?sort=name" {% if request.GET.sort == 'name' %}selected{% endif %}>По названию</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Сетка товаров -->
-        <div class="row">
-            {% for product in products %}
-                <div class="col-6 col-md-4 col-lg-3 mb-4">
-                    {% include 'catalog/_product_card.html' %}
-                </div>
-            {% endfor %}
-        </div>
-
-        <!-- Пагинация -->
-        {% if is_paginated %}
-        <nav>
-            <ul class="pagination justify-content-center">
-                {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">&laquo; Первая</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Предыдущая</a>
-                </li>
-                {% endif %}
-
-                <li class="page-item active">
-                    <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-                </li>
-
-                {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Следующая</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Последняя &raquo;</a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
-
-        {# Модалка для уведомления о поступлении #}
-        {% for product in products %}
-            {% if not product.in_stock %}
-                <div class="modal fade" id="stockModal{{ product.id }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <form method="post" action="{% url 'users:stock_notification_add' product.id %}">
-                                {% csrf_token %}
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Уведомить о поступлении</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                                {# Цена #}
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold text-dark mb-2">Цена, ₽</label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <input type="number" class="form-control" name="min_price" placeholder="от" value="{{ request.GET.min_price }}">
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="number" class="form-control" name="max_price" placeholder="до" value="{{ request.GET.max_price }}">
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="modal-body">
-                                    <p class="mb-3">Товар: <strong>{{ product.name|truncatechars:60 }}</strong></p>
-                                    <label class="form-label">Email</label>
-                                    <input type="email" name="email" class="form-control" required
-                                           placeholder="your@email.com"
-                                           value="{{ user.email|default:'' }}">
-                                    <p class="text-muted small mt-2 mb-0">
-                                        Мы пришлём письмо, когда товар появится в наличии.
-                                    </p>
+
+                                {# Бренды #}
+                                {% if brands %}
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold text-dark mb-2">Бренд</label>
+                                    {% for brand in brands %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="brand" id="brand_{{ brand.slug }}" value="{{ brand.slug }}"
+                                               {% if request.GET.brand == brand.slug %}checked{% endif %}>
+                                        <label class="form-check-label" for="brand_{{ brand.slug }}">{{ brand.name }}</label>
+                                    </div>
+                                    {% endfor %}
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                                    <button type="submit" class="btn btn-danger">Подписаться</button>
+                                {% endif %}
+
+                                {# Характеристики #}
+                                {% for prop in filter_properties %}
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold text-dark mb-2">{{ prop.name }}</label>
+                                    {% for value in prop.values %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox"
+                                               name="{{ prop.name }}"
+                                               id="prop_{{ forloop.parentloop.counter }}_{{ forloop.counter }}"
+                                               value="{{ value }}"
+                                               {% if value in selected_filters|get_item:prop.name %}checked{% endif %}>
+                                        <label class="form-check-label" for="prop_{{ forloop.parentloop.counter }}_{{ forloop.counter }}">{{ value }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endfor %}
+
+                                <div class="pt-2">
+                                    <button type="submit"
+                                            class="btn w-100 py-2 fw-medium"
+                                            style="background-color: #d82a20; color: #fff;">
+                                        Применить
+                                    </button>
+                                    <a href="?"
+                                       class="btn btn-light border-0 w-100 py-2 mt-2 text-dark"
+                                       style="background-color: #f1f3f5;">
+                                        Сбросить
+                                    </a>
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+
+        {# Правая колонка: заголовок, подкатегории, панель управления и товары #}
+        <div class="col-lg-9">
+            <h4 class="fw-bold mb-3">{{ category.name }}</h4>
+
+            {# Подкатегории #}
+            {% if subcategories %}
+            <div class="mb-3 mb-lg-4">
+                <div class="row g-0 g-md-2">
+                    {% for subcategory in subcategories %}
+                        {% with count=subcategory.total_products_count %}
+                            {% if count > 0 %}
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <a href="{% url 'catalog:category_detail' subcategory.slug %}" class="subcat-item">
+                                    <div class="subcat-item__icon">
+                                        {% if subcategory.image %}
+                                            <img src="{{ subcategory.image.url }}" alt="{{ subcategory.name }}">
+                                        {% else %}
+                                            <i class="fas fa-tools text-danger opacity-50"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="fw-semibold lh-sm" style="font-size: 0.92rem;">
+                                            {{ subcategory.name }}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">
+                                            {{ count }} товар{{ count|pluralize:"а,ов" }}
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-muted small opacity-50 flex-shrink-0 d-md-none"></i>
+                                </a>
+                            </div>
+                            {% endif %}
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
             {% endif %}
-        {% endfor %}
+
+            {# Панель: Фильтры + Сортировка (50/50 на мобильном) #}
+            <div class="row g-2 align-items-center mb-3">
+                <div class="col-6 d-lg-none">
+                    <button class="toolbar-pill"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#filtersOffcanvas"
+                            aria-controls="filtersOffcanvas">
+                        <i class="fas fa-sliders-h small"></i>
+                        <span>Фильтры</span>
+                        {% if request.GET.min_price or request.GET.max_price or request.GET.brand %}
+                            <span class="rounded-circle" style="width: 7px; height: 7px; background-color: #d82a20;"></span>
+                        {% endif %}
+                    </button>
+                </div>
+
+                <div class="col-6 col-lg-auto ms-lg-auto">
+                    <div class="dropdown w-100">
+                        <button class="toolbar-pill justify-content-between"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <span class="text-truncate">
+                                {% if request.GET.sort == 'price_asc' %}Дешевле
+                                {% elif request.GET.sort == 'price_desc' %}Дороже
+                                {% elif request.GET.sort == 'name' %}По названию
+                                {% else %}По новизне{% endif %}
+                            </span>
+                            <i class="fas fa-chevron-down small text-muted" style="font-size: 0.72rem;"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu">
+                            <li>
+                                <button type="button" class="dropdown-item {% if request.GET.sort == '-created_at' or not request.GET.sort %}active{% endif %}" onclick="updateSort('-created_at')">
+                                    По новизне
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item {% if request.GET.sort == 'price_asc' %}active{% endif %}" onclick="updateSort('price_asc')">
+                                    Сначала дешевле
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item {% if request.GET.sort == 'price_desc' %}active{% endif %}" onclick="updateSort('price_desc')">
+                                    Сначала дороже
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item {% if request.GET.sort == 'name' %}active{% endif %}" onclick="updateSort('name')">
+                                    По названию
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% if products %}
+                <div class="row g-2 g-md-3">
+                    {% for product in products %}
+                        <div class="col-6 col-md-4 col-xl-3">
+                            {% include 'catalog/_product_card.html' %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted mb-2">В этой категории пока нет товаров</p>
+                    {% if subcategories %}
+                        <p class="text-muted small mb-0">Выберите нужную подкатегорию выше</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if is_paginated %}
+            <nav aria-label="Навигация по страницам" class="mt-4">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page=1{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">«</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">‹</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link text-muted bg-light">
+                            {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">›</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">»</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
     </div>
 </div>
+
+{# Модалка для уведомления о поступлении #}
+{% for product in products %}
+    {% if not product.in_stock %}
+        <div class="modal fade" id="stockModal{{ product.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'users:stock_notification_add' product.id %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Уведомить о поступлении</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-3 small text-muted">Товар: <strong class="text-dark">{{ product.name|truncatechars:60 }}</strong></p>
+                            <div class="form-floating">
+                                <input type="email"
+                                       name="email"
+                                       id="stockEmail{{ product.id }}"
+                                       class="form-control"
+                                       required
+                                       placeholder=" "
+                                       value="{{ user.email|default:'' }}">
+                                <label for="stockEmail{{ product.id }}">Email</label>
+                            </div>
+                            <p class="text-muted small mt-2 mb-0">
+                                Мы пришлём письмо, когда товар появится в наличии.
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-light border-0 text-dark px-3"
+                                    style="background-color: #f1f3f5;"
+                                    data-bs-dismiss="modal">
+                                Отмена
+                            </button>
+                            <button type="submit"
+                                    class="btn fw-medium px-4"
+                                    style="background-color: #d82a20; color: #fff;">
+                                Подписаться
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+<script>
+function updateSort(sortValue) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', sortValue);
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+</script>
 {% endblock %}
