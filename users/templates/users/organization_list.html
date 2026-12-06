@@ -41,14 +41,14 @@
                         </div>
 
                         {# Нижний ряд кнопок внутри карточки org #}
-                        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-3 pt-2 border-top">
-                            <div class="d-flex gap-2 flex-wrap">
+                        <div class="d-flex justify-content-between align-items-center gap-1 gap-sm-2 flex-nowrap mt-3 pt-2 border-top">
+                            <div class="d-flex gap-1 gap-sm-2 flex-nowrap">
                                 {% if org.is_default %}
                                     <form method="post" action="{% url 'users:organization_unset_default' %}" class="m-0">
                                         {% csrf_token %}
                                         <button type="submit"
-                                                class="btn btn-light border-0 btn-sm px-3 text-dark"
-                                                style="background-color: #f1f3f5;">
+                                                class="btn btn-light border-0 btn-sm px-2 px-sm-3 text-dark text-nowrap"
+                                                style="background-color: #f1f3f5; font-size: 0.85rem;">
                                             Убрать из основных
                                         </button>
                                     </form>
@@ -56,16 +56,16 @@
                                     <form method="post" action="{% url 'users:organization_set_default' org.pk %}" class="m-0">
                                         {% csrf_token %}
                                         <button type="submit"
-                                                class="btn btn-light border-0 btn-sm px-3 text-dark"
-                                                style="background-color: #f1f3f5;">
+                                                class="btn btn-light border-0 btn-sm px-2 px-sm-3 text-dark text-nowrap"
+                                                style="background-color: #f1f3f5; font-size: 0.85rem;">
                                             Сделать основной
                                         </button>
                                     </form>
                                 {% endif %}
 
                                 <a href="{% url 'users:organization_edit' org.pk %}"
-                                   class="btn btn-light border-0 btn-sm px-3 text-dark text-decoration-none"
-                                   style="background-color: #f1f3f5;">
+                                   class="btn btn-light border-0 btn-sm px-2 px-sm-3 text-dark text-decoration-none text-nowrap"
+                                   style="background-color: #f1f3f5; font-size: 0.85rem;">
                                     Редактировать
                                 </a>
                             </div>
@@ -73,13 +73,16 @@
                             <form method="post"
                                   action="{% url 'users:organization_delete' org.pk %}"
                                   onsubmit="return confirm('Удалить организацию?');"
-                                  class="m-0">
+                                  class="m-0 flex-shrink-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+                                <button type="submit"
+                                        class="btn btn-link btn-sm text-danger text-decoration-none p-0 text-nowrap"
+                                        style="font-size: 0.85rem;">
                                     Удалить
                                 </button>
                             </form>
                         </div>
+
                     </div>
                 {% endfor %}
             </div>
