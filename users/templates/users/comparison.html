@@ -8,278 +8,311 @@
 {% endblock %}
 
 {% block content %}
-
-<h1 class="fw-normal mb-4" style="color: #1c2126; font-size: 1.6rem;">
-    Сравнение товаров
-</h1>
-
-{% if total_count %}
-    <div class="mb-3 text-start">
-        <a href="{% url 'users:comparison_clear' %}" class="btn btn-sm btn-outline-danger">
-            <i class="fas fa-trash"></i> Очистить всё
-        </a>
-    </div>
-{% endif %}
-
-{% if groups %}
-    <div class="row">
-        <div class="col-md-9">
-            {# ===== ВКЛАДКИ КАТЕГОРИЙ ===== #}
-            <ul class="comparison-tabs mb-3" id="comparisonTabs" role="tablist">
-                {% for group in groups %}
-                    <li class="comparison-tab__item" role="presentation">
-                        <button class="comparison-tab {% if forloop.first %}active{% endif %}"
-                                id="tab-{{ forloop.counter }}"
-                                data-bs-toggle="tab"
-                                data-bs-target="#pane-{{ forloop.counter }}"
-                                type="button"
-                                role="tab"
-                                aria-controls="pane-{{ forloop.counter }}"
-                                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-                            {% if group.category %}
-                                <i class="fas fa-folder-open"></i>
-                            {% endif %}
-                            {{ group.category_name }}
-                            <span class="comparison-tab__badge">{{ group.products_count }}</span>
-                        </button>
-                    </li>
-                {% endfor %}
-            </ul>
-
-            {# ===== СОДЕРЖИМОЕ ВКЛАДОК ===== #}
-            <div class="tab-content" id="comparisonTabsContent">
-                {% for group in groups %}
-                    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
-                         id="pane-{{ forloop.counter }}"
-                         role="tabpanel"
-                         aria-labelledby="tab-{{ forloop.counter }}"
-                         tabindex="0">
-
-                        <div class="table-responsive">
-                            <table class="table table-bordered align-middle comparison-table">
-                                <thead>
-                                    <tr>
-                                        <th style="min-width: 180px; background: #f8f9fa;">Характеристика</th>
-                                        {% for product in group.products %}
-                                            <th style="min-width: 220px;">
-                                                <div class="position-relative">
-                                                    <form method="post"
-                                                          action="{% url 'users:comparison_remove' product.id %}"
-                                                          class="position-absolute" style="top: 0; right: 0;">
-                                                        {% csrf_token %}
-                                                        <button type="submit"
-                                                                class="btn btn-sm btn-link text-danger p-0"
-                                                                title="Удалить из сравнения">
-                                                            <i class="fas fa-times"></i>
-                                                        </button>
-                                                    </form>
-
-                                                        <a href="{% url 'catalog:product_detail' product.slug %}">
-                                                            <img src="{{ product.display_image_url }}"
-                                                                 alt="{{ product.name }}"
-                                                                 style="height: 100px; object-fit: contain; display: block; margin: 0 auto;">
-                                                        </a>
-
-                                                    <a href="{% url 'catalog:product_detail' product.slug %}"
-                                                       style="color: #333; text-decoration: none; font-size: 0.85rem; display: block; margin-top: 8px;">
-                                                        {{ product.name|truncatechars:60 }}
-                                                    </a>
-                                                </div>
-                                            </th>
-                                        {% endfor %}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {# Цена #}
-                                    <tr>
-                                        <td style="background: #f8f9fa;"><strong>Цена</strong></td>
-                                        {% for product in group.products %}
-                                            <td>
-                                                <span class="product-price">{{ product.price }} ₽</span>
-                                                {% if product.old_price %}
-                                                    <br><span class="product-old-price">{{ product.old_price }} ₽</span>
-                                                {% endif %}
-                                            </td>
-                                        {% endfor %}
-                                    </tr>
-
-                                    {# Наличие #}
-                                    <tr>
-                                        <td style="background: #f8f9fa;"><strong>Наличие</strong></td>
-                                        {% for product in group.products %}
-                                            <td>
-                                                {% if product.in_stock %}
-                                                    <span class="product-stock in-stock">
-                                                        <i class="fas fa-check-circle"></i> В наличии
-                                                    </span>
-                                                {% else %}
-                                                    <span class="product-stock on-order">
-                                                        <i class="fas fa-clock"></i> Под заказ
-                                                    </span>
-                                                {% endif %}
-                                            </td>
-                                        {% endfor %}
-                                    </tr>
-
-                                    {# Бренд #}
-                                    <tr>
-                                        <td style="background: #f8f9fa;"><strong>Бренд</strong></td>
-                                        {% for product in group.products %}
-                                            <td>{{ product.brand.name|default:'—' }}</td>
-                                        {% endfor %}
-                                    </tr>
-
-                                    {# Артикул #}
-                                    <tr>
-                                        <td style="background: #f8f9fa;"><strong>Артикул</strong></td>
-                                        {% for product in group.products %}
-                                            <td>{{ product.article|default:'—' }}</td>
-                                        {% endfor %}
-                                    </tr>
-
-                                    {# Характеристики группы #}
-                                    {% for row in group.properties_table %}
-                                        <tr>
-                                            <td style="background: #f8f9fa;"><strong>{{ row.name }}</strong></td>
-                                            {% for value in row.values %}
-                                                <td>{{ value }}</td>
-                                            {% endfor %}
-                                        </tr>
-                                    {% endfor %}
-
-                                    {# Кнопка «В корзину» #}
-                                    <tr>
-                                        <td style="background: #f8f9fa;"></td>
-                                        {% for product in group.products %}
-                                            <td>
-                                                {% if product.in_stock %}
-                                                    <form method="post" action="{% url 'cart:cart_add' product.id %}">
-                                                        {% csrf_token %}
-                                                        <button type="submit" class="btn-cart w-100">
-                                                            <i class="fas fa-shopping-cart"></i> В корзину
-                                                        </button>
-                                                    </form>
-                                                {% else %}
-                                                    <span class="text-muted small">Под заказ</span>
-                                                {% endif %}
-                                            </td>
-                                        {% endfor %}
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-{% else %}
-    <div class="text-center py-5">
-        <i class="fas fa-chart-simple fa-4x mb-3" style="color: #dee2e6;"></i>
-        <p class="text-muted mb-3">В сравнении пока нет товаров</p>
-        <a href="{% url 'catalog:index' %}" class="btn btn-danger">
-            Перейти в каталог
-        </a>
-    </div>
-{% endif %}
-
 <style>
-    /* ===== ТАБЛИЦА ===== */
-    .comparison-table th,
-    .comparison-table td {
-        vertical-align: middle;
-        text-align: center;
-    }
-
-    .comparison-table td:first-child {
-        text-align: left;
-    }
-
-    /* ===== ВКЛАДКИ ===== */
+    /* Горизонтальные вкладки категорий */
     .comparison-tabs {
         display: flex;
         flex-wrap: nowrap;
-        gap: 4px;
         overflow-x: auto;
-        overflow-y: hidden;
-        white-space: nowrap;
-        padding: 0;
-        margin: 0 0 1rem 0;
+        gap: 8px;
         list-style: none;
-        scrollbar-width: thin;
-        border-bottom: 1px solid #e9ecef;
-    }
-
-    .comparison-tab__item {
-        flex-shrink: 0;
-        list-style: none;
+        padding: 0 0 4px 0;
         margin: 0;
-        padding: 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
     }
-
+    .comparison-tabs::-webkit-scrollbar {
+        display: none;
+    }
     .comparison-tab {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 8px 16px;
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid transparent;
-        border-radius: 0;
-        color: #6c757d;
-        font-family: inherit;
-        font-size: 0.9rem;
-        line-height: 1.4;
+        gap: 8px;
         white-space: nowrap;
-        cursor: pointer;
-        text-decoration: none;
-        transition: color 0.15s, border-color 0.15s;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        background-color: #ffffff;
+        color: #1c2126;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.15s;
     }
-
     .comparison-tab:hover {
-        color: #212529;
-        border-bottom-color: #ced4da;
-        background: transparent;
-        text-decoration: none;
+        background-color: #f8f9fa;
     }
-
-    .comparison-tab:focus,
-    .comparison-tab:focus-visible {
+        .comparison-tab.active {
+        background-color: #1c2126;
+        border-color: #1c2126;
+        color: #ffffff;
+    }
+    .comparison-tab:focus {
         outline: none;
         box-shadow: none;
-        color: #212529;
     }
-
-    .comparison-tab.active {
-        color: #212529;
-        font-weight: 500;
-        border-bottom-color: #6c757d;
-        background: transparent;
-    }
-
     .comparison-tab__badge {
-        display: inline-block;
-        padding: 1px 7px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: #fff;
-        background: #adb5bd;
-        border-radius: 10px;
-        line-height: 1.4;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        line-height: 1;
+        background-color: #f1f3f5;
+        color: #495057;
     }
-
     .comparison-tab.active .comparison-tab__badge {
-        background: #6c757d;
+        background-color: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
     }
 
-    /* Скроллбар вкладок (WebKit) */
-    .comparison-tabs::-webkit-scrollbar {
-        height: 6px;
+    /* Таблица сравнения */
+    .comparison-table {
+        table-layout: fixed;
+        margin-bottom: 0;
+        border-color: #e9ecef;
     }
-    .comparison-tabs::-webkit-scrollbar-thumb {
-        background: #ccc;
-        border-radius: 3px;
+    .comparison-table th,
+    .comparison-table td {
+        vertical-align: middle;
+        border-color: #e9ecef;
+    }
+
+    /* На мобильном: 2 товара рядом по 50% экрана, названия свойств — отдельными строками-разделителями */
+    @media (max-width: 767.98px) {
+        .comparison-col-label {
+            display: none !important;
+        }
+        .comparison-col-product {
+            width: calc((100vw - 26px) / 2) !important;
+            min-width: calc((100vw - 26px) / 2) !important;
+            max-width: calc((100vw - 26px) / 2) !important;
+            padding: 10px 8px !important;
+        }
+        .comparison-mobile-prop-row td {
+            background-color: #f8f9fa !important;
+            color: #6c757d;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 10px !important;
+        }
+    }
+
+    /* На десктопе: классическая таблица с левой колонкой характеристик */
+    @media (min-width: 768px) {
+        .comparison-mobile-prop-row {
+            display: none !important;
+        }
+        .comparison-col-label {
+            width: 210px;
+            min-width: 210px;
+            background-color: #f8f9fa !important;
+            font-weight: 600;
+            color: #495057;
+        }
+        .comparison-col-product {
+            width: 240px;
+            min-width: 240px;
+            padding: 14px !important;
+        }
     }
 </style>
 
+<div class="pt-0 pb-3 py-lg-4">
+    {# Единый заголовок и спокойная кнопка очистки справа #}
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3 mb-lg-4">
+        <h4 class="fw-bold mb-0">Сравнение товаров</h4>
+
+        {% if total_count %}
+            <a href="{% url 'users:comparison_clear' %}"
+               class="btn btn-light border-0 btn-sm px-3 text-muted text-decoration-none flex-shrink-0"
+               style="background-color: #f1f3f5;">
+                Очистить всё
+            </a>
+        {% endif %}
+    </div>
+
+
+    {% if groups %}
+        {# Вкладки категорий #}
+        <ul class="comparison-tabs mb-3" id="comparisonTabs" role="tablist">
+            {% for group in groups %}
+                <li role="presentation">
+                    <button class="comparison-tab {% if forloop.first %}active{% endif %}"
+                            id="tab-{{ forloop.counter }}"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-{{ forloop.counter }}"
+                            type="button"
+                            role="tab"
+                            aria-controls="pane-{{ forloop.counter }}"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                        <span>{{ group.category_name }}</span>
+                        <span class="comparison-tab__badge">{{ group.products_count }}</span>
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {# Содержимое вкладок #}
+        <div class="tab-content" id="comparisonTabsContent">
+            {% for group in groups %}
+                <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
+                     id="pane-{{ forloop.counter }}"
+                     role="tabpanel"
+                     aria-labelledby="tab-{{ forloop.counter }}"
+                     tabindex="0">
+
+                    <div class="table-responsive rounded-3">
+                        <table class="table table-bordered comparison-table">
+                            <thead>
+                                <tr>
+                                    <th class="comparison-col-label">Товар</th>
+                                    {% for product in group.products %}
+                                        <th class="comparison-col-product align-top fw-normal">
+                                            <div class="position-relative pt-1">
+                                                <form method="post"
+                                                      action="{% url 'users:comparison_remove' product.id %}"
+                                                      class="position-absolute top-0 end-0 m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit"
+                                                            class="btn btn-sm border-0 text-muted p-1 lh-1"
+                                                            style="font-size: 1.15rem;"
+                                                            title="Удалить из сравнения">
+                                                        &times;
+                                                    </button>
+                                                </form>
+
+                                                <a href="{% url 'catalog:product_detail' product.slug %}" class="d-block text-center mb-2">
+                                                    <img src="{{ product.display_image_url }}"
+                                                         alt="{{ product.name }}"
+                                                         style="height: 95px; max-width: 100%; object-fit: contain;">
+                                                </a>
+
+                                                <a href="{% url 'catalog:product_detail' product.slug %}"
+                                                   class="text-dark text-decoration-none d-block lh-sm"
+                                                   style="font-size: 0.85rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                                    {{ product.name }}
+                                                </a>
+                                            </div>
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {# Цена #}
+                                <tr class="comparison-mobile-prop-row">
+                                    <td colspan="{{ group.products|length }}">Цена</td>
+                                </tr>
+                                <tr>
+                                    <td class="comparison-col-label">Цена</td>
+                                    {% for product in group.products %}
+                                        <td class="comparison-col-product">
+                                            <span class="fw-bold text-dark">{{ product.price }} ₽</span>
+                                            {% if product.old_price %}
+                                                <br><del class="text-muted small">{{ product.old_price }} ₽</del>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+
+                                {# Наличие #}
+                                <tr class="comparison-mobile-prop-row">
+                                    <td colspan="{{ group.products|length }}">Наличие</td>
+                                </tr>
+                                <tr>
+                                    <td class="comparison-col-label">Наличие</td>
+                                    {% for product in group.products %}
+                                        <td class="comparison-col-product small">
+                                            {% if product.in_stock %}
+                                                <span class="text-success fw-medium">
+                                                    <i class="fas fa-check-circle"></i> В наличии
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">
+                                                    <i class="fas fa-clock"></i> Под заказ
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+
+                                {# Бренд #}
+                                <tr class="comparison-mobile-prop-row">
+                                    <td colspan="{{ group.products|length }}">Бренд</td>
+                                </tr>
+                                <tr>
+                                    <td class="comparison-col-label">Бренд</td>
+                                    {% for product in group.products %}
+                                        <td class="comparison-col-product small">{{ product.brand.name|default:'—' }}</td>
+                                    {% endfor %}
+                                </tr>
+
+                                {# Артикул #}
+                                <tr class="comparison-mobile-prop-row">
+                                    <td colspan="{{ group.products|length }}">Артикул</td>
+                                </tr>
+                                <tr>
+                                    <td class="comparison-col-label">Артикул</td>
+                                    {% for product in group.products %}
+                                        <td class="comparison-col-product small text-muted">{{ product.article|default:'—' }}</td>
+                                    {% endfor %}
+                                </tr>
+
+                                {# Характеристики группы (без дубля «Бренд») #}
+                                {% for row in group.properties_table %}
+                                    {% if row.name|lower != 'бренд' %}
+                                        <tr class="comparison-mobile-prop-row">
+                                            <td colspan="{{ group.products|length }}">{{ row.name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="comparison-col-label">{{ row.name }}</td>
+                                            {% for value in row.values %}
+                                                <td class="comparison-col-product small">{{ value }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {# Кнопка «В корзину» #}
+                                <tr>
+                                    <td class="comparison-col-label"></td>
+                                    {% for product in group.products %}
+                                        <td class="comparison-col-product">
+                                            {% if product.in_stock %}
+                                                <form method="post" action="{% url 'cart:cart_add' product.id %}" class="m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit"
+                                                            class="btn btn-sm w-100 fw-medium text-nowrap"
+                                                            style="background-color: #d82a20; color: #fff;">
+                                                        <i class="fas fa-shopping-cart me-1"></i> В корзину
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span class="text-muted small d-block text-center">Под заказ</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-chart-simple fa-3x mb-3 text-muted opacity-50"></i>
+            <p class="text-muted mb-3">В сравнении пока нет товаров</p>
+            <a href="{% url 'catalog:category_list' %}"
+               class="btn fw-medium px-4 text-decoration-none"
+               style="background-color: #d82a20; color: #fff;">
+                Перейти в каталог
+            </a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}
+
+
