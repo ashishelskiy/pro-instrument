@@ -187,31 +187,31 @@
             </div>
 
             {# Единый ряд кнопок покупки #}
-            <div class="d-flex align-items-center gap-2 flex-wrap mb-4">
+            <div class="d-flex align-items-center gap-2 mb-4">
                 {% if product.in_stock %}
                     {# Степпер количества #}
-                    <div class="input-group flex-shrink-0" style="width: 116px; height: 44px;">
+                    <div class="input-group flex-shrink-0" style="width: 98px; height: 44px;">
                         <button type="button" class="btn btn-light border px-2" onclick="changeQuantity(-1)">
                             <i class="fas fa-minus small"></i>
                         </button>
                         <input type="number"
-                           id="productQuantity"
-                           class="form-control text-center px-1 py-0 fw-medium"
-                           style="height: 44px;"
-                           value="1"
-                           min="1"
-                           max="999">
+                               id="productQuantity"
+                               class="form-control text-center px-1 py-0 fw-medium"
+                               style="height: 44px;"
+                               value="1"
+                               min="1"
+                               max="999">
                         <button type="button" class="btn btn-light border px-2" onclick="changeQuantity(1)">
                             <i class="fas fa-plus small"></i>
                         </button>
                     </div>
 
                     {# Кнопка «В корзину» #}
-                    <form method="post" action="{% url 'cart:cart_add' product.id %}" id="addToCartForm" class="flex-grow-1" style="min-width: 140px;">
+                    <form method="post" action="{% url 'cart:cart_add' product.id %}" id="addToCartForm" class="flex-grow-1" style="min-width: 0;">
                         {% csrf_token %}
                         <input type="hidden" name="quantity" id="quantityInput" value="1">
                         <button type="submit"
-                                class="btn w-100 fw-medium d-inline-flex align-items-center justify-content-center gap-2"
+                                class="btn w-100 px-2 fw-medium d-inline-flex align-items-center justify-content-center gap-2 text-nowrap"
                                 style="background-color: #d82a20; color: #fff; height: 44px;">
                             <i class="fas fa-shopping-cart"></i>
                             <span>В корзину</span>
@@ -219,18 +219,18 @@
                     </form>
                 {% else %}
                     {% if product.id in user_stock_notification_ids %}
-                        <form method="post" action="{% url 'users:stock_notification_remove_by_product' product.id %}" class="flex-grow-1">
+                        <form method="post" action="{% url 'users:stock_notification_remove_by_product' product.id %}" class="flex-grow-1" style="min-width: 0;">
                             {% csrf_token %}
                             <button type="submit"
-                                    class="btn btn-secondary w-100 fw-medium"
+                                    class="btn btn-secondary w-100 px-2 fw-medium text-nowrap"
                                     style="height: 44px;">
                                 <i class="fas fa-times me-1"></i> Отписаться
                             </button>
                         </form>
                     {% else %}
                         <button type="button"
-                                class="btn btn-secondary flex-grow-1 fw-medium"
-                                style="height: 44px;"
+                                class="btn btn-secondary flex-grow-1 px-2 fw-medium text-nowrap"
+                                style="height: 44px; min-width: 0;"
                                 data-bs-toggle="modal"
                                 data-bs-target="#stockModalDetail">
                             <i class="fas fa-bell me-1"></i> Уведомить
