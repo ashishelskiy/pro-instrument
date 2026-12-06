@@ -1085,8 +1085,8 @@
                 <a class="navbar-brand" href="{% url 'catalog:index' %}" style="display: flex; align-items: center; padding: 0; margin: 10px 0 0 0; flex-shrink: 0;">
                     <img src="{% static 'images/logo.svg' %}" alt="ПРО-Инструмент" style="width: 100%; max-width: 250px; height: auto; display: block;">
                 </a>
-        <div class="flex-grow-1 d-flex align-items-center" id="navbarNav">
-            <div class="header-search" id="headerSearch" data-suggest-url="{% url 'catalog:suggest' %}">
+                <div class="flex-grow-1 d-flex align-items-center gap-2" id="navbarNav">
+            <div class="header-search flex-grow-1" id="headerSearch" data-suggest-url="{% url 'catalog:suggest' %}">
                 <form class="d-flex" action="{% url 'catalog:search' %}" method="get"
                       style="position: relative; width: 100%;">
                     <input class="form-control" type="search" name="q"
@@ -1110,7 +1110,22 @@
                 </form>
                 <div id="searchSuggest" class="search-suggest" hidden></div>
             </div>
+
+            {# Кнопка сравнения в мобильной шапке (справа от поиска) #}
+            {% if comparison_count %}
+                <a href="{% url 'users:comparison' %}"
+                   class="d-lg-none position-relative flex-shrink-0 text-decoration-none"
+                   title="Сравнение товаров"
+                   style="width: 38px; height: 38px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); color: #ffffff; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-chart-simple" style="font-size: 16px;"></i>
+                    <span class="position-absolute badge rounded-pill"
+                          style="top: -5px; right: -5px; background-color: #d82a20; color: #fff; font-size: 0.65rem; padding: 3px 5px; line-height: 1;">
+                        {{ comparison_count }}
+                    </span>
+                </a>
+            {% endif %}
         </div>
+
 
         {# АККАУНТ #}
         {% if user.is_authenticated %}
