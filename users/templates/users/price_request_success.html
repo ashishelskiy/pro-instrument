@@ -4,22 +4,24 @@
 {% block title %}Заявка отправлена - PRO-инструмент{% endblock %}
 
 {% block content %}
-<div class="container my-5">
+<div class="py-3 py-lg-5">
     <div class="row justify-content-center">
-        <div class="col-lg-6 text-center">
-
-            <i class="fas fa-check-circle fa-5x mb-4" style="color: #28a745;"></i>
-
-            <h1 class="mb-3">Заявка отправлена!</h1>
-            <p class="text-muted mb-4">
-                Мы получили вашу заявку. Менеджер свяжется с вами
-                в ближайшее время и сообщит цену и сроки поставки.
-            </p>
-
-            <a href="{% url 'catalog:index' %}" class="btn btn-danger">
-                Вернуться в каталог
-            </a>
-
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body px-0 py-3 p-sm-4 p-lg-5">
+                    <h4 class="fw-bold mb-3">
+                        Заявка отправлена <i class="fas fa-check-circle text-success fs-5 ms-1 align-middle"></i>
+                    </h4>
+                    <p class="text-muted small mb-4">
+                        Мы получили вашу заявку. Менеджер свяжется с вами в ближайшее время и сообщит цену и сроки поставки.
+                    </p>
+                    <a href="/catalog/"
+                       class="btn fw-medium w-100 py-2 d-inline-flex align-items-center justify-content-center text-decoration-none"
+                       style="background-color: #d82a20; color: #fff; height: 46px;">
+                        Вернуться в каталог
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

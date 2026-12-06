@@ -5,64 +5,74 @@
 {% block description %}Не нашли товар в каталоге? Оставьте заявку — мы найдём и сообщим цену.{% endblock %}
 
 {% block content %}
-<div class="container my-4">
+<div class="py-3 py-lg-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body px-0 py-3 p-sm-4 p-lg-5">
+                    <h4 class="fw-bold mb-3">Запросить цену</h4>
+                    <p class="text-muted small mb-4">
+                        Не нашли нужный товар в каталоге? Оставьте заявку — мы подберём его и сообщим вам цену и сроки поставки.
+                    </p>
 
-            <h1 class="mb-3">Запросить цену</h1>
-            <p class="text-muted mb-4">
-                Не нашли нужный товар в каталоге? Оставьте заявку — мы подберём его
-                и сообщим вам цену и сроки поставки.
-            </p>
+                    {# Подсказка для залогиненных #}
+                    {% if user.is_authenticated %}
+                        <div class="rounded-3 p-3 mb-4 small text-muted d-flex align-items-start gap-2"
+                             style="background-color: #f8f9fa;">
+                            <i class="fas fa-info-circle text-secondary mt-1"></i>
+                            <div>
+                                Вы вошли как <strong class="text-dark">{{ user.get_display_name }}</strong>.
+                                {% if user.email %}
+                                    Мы свяжемся с вами через <strong class="text-dark">{{ user.email }}</strong>.
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
 
-            {# Подсказка для залогиненных #}
-            {% if user.is_authenticated %}
-                <div class="alert alert-info d-flex align-items-center">
-                    <i class="fas fa-info-circle me-2"></i>
-                    <div>
-                        Вы вошли как <strong>{{ user.get_display_name }}</strong>.
-                        {% if user.email %}
-                            Мы свяжемся с вами через <strong>{{ user.email }}</strong>.
-                        {% endif %}
-                    </div>
-                </div>
-            {% endif %}
-
-            <div class="card">
-                <div class="card-body">
-
-                    <form method="post" enctype="multipart/form-data">
+                    <form method="post" enctype="multipart/form-data" novalidate>
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
-                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                            <div class="alert alert-danger py-2 small mb-3">
+                                {{ form.non_field_errors|striptags }}
+                            </div>
                         {% endif %}
 
-                        {# Имя и телефон — только если полей нет в профиле #}
-                        {% if form.name or form.phone %}
-                            <div class="row">
-                                {% if form.name %}
-                                    <div class="col-md-6 mb-3">
-                                        <label for="{{ form.name.id_for_label }}" class="form-label">
-                                            Имя <span class="text-danger">*</span>
-                                        </label>
-                                        {{ form.name }}
-                                        {% if form.name.errors %}
-                                            <div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>
-                                        {% endif %}
-                                    </div>
+                        {# Имя — только если поля нет в профиле #}
+                        {% if form.name %}
+                            <div class="mb-3">
+                                <div class="form-floating">
+                                    <input type="text"
+                                           name="{{ form.name.html_name }}"
+                                           id="{{ form.name.id_for_label }}"
+                                           class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                                           placeholder=" "
+                                           value="{{ form.name.value|default:'' }}"
+                                           required>
+                                    <label for="{{ form.name.id_for_label }}">Имя *</label>
+                                </div>
+                                {% if form.name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>
                                 {% endif %}
+                            </div>
+                        {% endif %}
 
-                                {% if form.phone %}
-                                    <div class="col-md-6 mb-3">
-                                        <label for="{{ form.phone.id_for_label }}" class="form-label">
-                                            Телефон <span class="text-danger">*</span>
-                                        </label>
-                                        {{ form.phone }}
-                                        {% if form.phone.errors %}
-                                            <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
-                                        {% endif %}
-                                    </div>
+                        {# Телефон — только если поля нет в профиле (подхватит phone_mask.js) #}
+                        {% if form.phone %}
+                            <div class="mb-3">
+                                <div class="form-floating">
+                                    <input type="tel"
+                                           name="{{ form.phone.html_name }}"
+                                           id="{{ form.phone.id_for_label }}"
+                                           class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                                           placeholder=" "
+                                           value="{{ form.phone.value|default:'' }}"
+                                           autocomplete="tel"
+                                           required>
+                                    <label for="{{ form.phone.id_for_label }}">Телефон *</label>
+                                </div>
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
                                 {% endif %}
                             </div>
                         {% endif %}
@@ -70,10 +80,17 @@
                         {# Email — только если нет в профиле #}
                         {% if form.email %}
                             <div class="mb-3">
-                                <label for="{{ form.email.id_for_label }}" class="form-label">
-                                    Email <span class="text-danger">*</span>
-                                </label>
-                                {{ form.email }}
+                                <div class="form-floating">
+                                    <input type="email"
+                                           name="{{ form.email.html_name }}"
+                                           id="{{ form.email.id_for_label }}"
+                                           class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                           placeholder=" "
+                                           value="{{ form.email.value|default:'' }}"
+                                           autocomplete="email"
+                                           required>
+                                    <label for="{{ form.email.id_for_label }}">Email *</label>
+                                </div>
                                 {% if form.email.errors %}
                                     <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
                                 {% endif %}
@@ -82,159 +99,181 @@
 
                         {# Описание товара #}
                         <div class="mb-3">
-                            <label for="{{ form.description.id_for_label }}" class="form-label">
-                                Какой товар нужен? <span class="text-danger">*</span>
-                            </label>
-                            {{ form.description }}
+                            <div class="form-floating">
+                                <textarea name="{{ form.description.html_name }}"
+                                          id="{{ form.description.id_for_label }}"
+                                          class="form-control {% if form.description.errors %}is-invalid{% endif %}"
+                                          style="height: 110px;"
+                                          placeholder=" "
+                                          required>{{ form.description.value|default:'' }}</textarea>
+                                <label for="{{ form.description.id_for_label }}">Какой товар нужен? *</label>
+                            </div>
                             {% if form.description.errors %}
                                 <div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>
+                            {% else %}
+                                <div class="text-muted small mt-1">
+                                    Укажите название, модель, характеристики, количество — чем подробнее, тем точнее мы подберём.
+                                </div>
                             {% endif %}
-                            <div class="form-text">
-                                Укажите название, модель, характеристики, количество —
-                                чем подробнее, тем точнее мы подберём.
-                            </div>
                         </div>
 
                         {# Комментарий #}
                         <div class="mb-3">
-                            <label for="{{ form.comment.id_for_label }}" class="form-label">
-                                Комментарий
-                            </label>
-                            {{ form.comment }}
+                            <div class="form-floating">
+                                <textarea name="{{ form.comment.html_name }}"
+                                          id="{{ form.comment.id_for_label }}"
+                                          class="form-control {% if form.comment.errors %}is-invalid{% endif %}"
+                                          style="height: 84px;"
+                                          placeholder=" ">{{ form.comment.value|default:'' }}</textarea>
+                                <label for="{{ form.comment.id_for_label }}">Комментарий (необязательно)</label>
+                            </div>
+                            {% if form.comment.errors %}
+                                <div class="text-danger small mt-1">{{ form.comment.errors|striptags }}</div>
+                            {% endif %}
                         </div>
 
                         {# Вложение #}
-<!--                        <div class="mb-3">-->
-<!--                            <label for="{{ form.attachment.id_for_label }}" class="form-label">-->
-<!--                                Прикрепить файл-->
-<!--                            </label>-->
-<!--                            {{ form.attachment }}-->
-<!--                            {% if form.attachment.errors %}-->
-<!--                                <div class="text-danger small mt-1">{{ form.attachment.errors|striptags }}</div>-->
-<!--                            {% endif %}-->
-<!--                            <div class="form-text">-->
-<!--                                Скриншот, PDF, Excel или Word — до 10 МБ.-->
-<!--                            </div>-->
-<!--                        </div>-->
-                        {# Вложение #}
-                        <div class="mb-3">
-                            <label for="{{ form.attachment.id_for_label }}" class="form-label">
+                        <div class="mb-4">
+                            <label for="{{ form.attachment.id_for_label }}" class="form-label text-muted mb-1" style="font-size: 0.9rem;">
                                 Прикрепить файл
                             </label>
-                            {{ form.attachment }}
+                            <input type="file"
+                                   name="{{ form.attachment.html_name }}"
+                                   id="{{ form.attachment.id_for_label }}"
+                                   class="form-control custom-file-input {% if form.attachment.errors %}is-invalid{% endif %}"
+                                   style="font-size: 15px; padding: 0;">
 
-                            {# Превью выбранного файла #}
-                            <div id="file-preview" class="mt-2 d-none">
-                                <div class="d-flex align-items-center gap-2 p-2 border rounded bg-light">
-                                    <img id="preview-img" src="" alt=""
-                                         class="rounded d-none" style="width: 40px; height: 40px; object-fit: cover;">
-                                    <i id="preview-icon" class="fas fa-file fa-2x text-secondary d-none"></i>
-                                    <div class="flex-grow-1 small overflow-hidden">
-                                        <div id="preview-name" class="fw-semibold text-truncate"></div>
-                                        <div id="preview-size" class="text-muted"></div>
+                            {# Карточка выбранного файла с крестиком удаления #}
+                            <div id="attachmentPreviewCard"
+                                 class="d-none align-items-center justify-content-between gap-2 border rounded-3 p-2 mt-2 bg-light">
+                                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                    <img id="attachmentPreviewImg"
+                                         src=""
+                                         alt=""
+                                         class="rounded d-none flex-shrink-0"
+                                         style="width: 44px; height: 44px; object-fit: cover;">
+                                    <div id="attachmentFileIcon"
+                                         class="rounded bg-white border d-flex align-items-center justify-content-center flex-shrink-0"
+                                         style="width: 44px; height: 44px;">
+                                        <i class="far fa-file text-secondary"></i>
                                     </div>
-                                    <button type="button" id="preview-remove"
-                                            class="btn btn-sm btn-link text-danger p-1" title="Убрать файл">
-                                        <i class="fas fa-times"></i>
-                                    </button>
+                                    <div class="overflow-hidden">
+                                        <div id="attachmentFileName" class="fw-medium text-dark text-truncate" style="font-size: 14px;"></div>
+                                        <div id="attachmentFileSize" class="text-muted" style="font-size: 12px;"></div>
+                                    </div>
                                 </div>
+                                <button type="button"
+                                        id="removeAttachmentBtn"
+                                        class="btn border-0 text-danger px-2 flex-shrink-0"
+                                        style="min-height: auto; font-size: 18px; line-height: 1;"
+                                        aria-label="Удалить файл"
+                                        title="Удалить файл">
+                                    &times;
+                                </button>
                             </div>
 
                             {% if form.attachment.errors %}
                                 <div class="text-danger small mt-1">{{ form.attachment.errors|striptags }}</div>
                             {% endif %}
-                            <div class="form-text">
+                            <div class="text-muted small mt-1">
                                 JPG, PNG, PDF, DOC, XLS/XLSX, TXT, CSV — до 10 МБ.
                             </div>
                         </div>
 
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-danger">
-                                <i class="fas fa-paper-plane"></i> Отправить заявку
+                        {# Кнопки #}
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <button type="submit"
+                                    class="btn fw-medium px-4 w-100 w-sm-auto"
+                                    style="background-color: #d82a20; color: #fff; height: 46px;">
+                                Отправить заявку
                             </button>
-                            <a href="{% url 'catalog:index' %}" class="btn btn-link">
+                            <a href="javascript:history.back()"
+                               class="btn btn-light border-0 text-dark fw-medium px-4 w-100 w-sm-auto d-inline-flex align-items-center justify-content-center text-decoration-none"
+                               style="background-color: #f1f3f5; height: 46px;">
                                 Отмена
                             </a>
                         </div>
 
-                        <p class="text-muted small mt-3 mb-0">
+                        <div class="text-muted small mt-3">
                             Нажимая «Отправить заявку», вы соглашаетесь на
-                            <a href="{% url 'pages:page_detail' slug='privacy' %}" target="_blank">обработку персональных данных</a>.
-                        </p>
-
+                            <a href="/privacy/" target="_blank" class="text-dark text-decoration-underline">обработку персональных данных</a>.
+                        </div>
                     </form>
-
                 </div>
             </div>
-
         </div>
     </div>
 </div>
+
+<style>
+    .custom-file-input {
+        min-height: 46px;
+        line-height: 44px;
+    }
+    .custom-file-input::file-selector-button {
+        height: 44px;
+        padding: 0 16px;
+        margin: 0 12px 0 0;
+        font-size: 15px;
+        font-weight: 500;
+        background-color: #f1f3f5;
+        border: 0;
+        border-right: 1px solid #dee2e6;
+    }
+</style>
+
 <script>
 (function () {
-    const input       = document.querySelector('#{{ form.attachment.id_for_label }}');
-    const preview     = document.getElementById('file-preview');
-    const previewImg  = document.getElementById('preview-img');
-    const previewIcon = document.getElementById('preview-icon');
-    const previewName = document.getElementById('preview-name');
-    const previewSize = document.getElementById('preview-size');
-    const removeBtn   = document.getElementById('preview-remove');
+    const fileInput = document.getElementById('{{ form.attachment.id_for_label }}');
+    const previewCard = document.getElementById('attachmentPreviewCard');
+    const previewImg = document.getElementById('attachmentPreviewImg');
+    const fileIcon = document.getElementById('attachmentFileIcon');
+    const fileNameEl = document.getElementById('attachmentFileName');
+    const fileSizeEl = document.getElementById('attachmentFileSize');
+    const removeBtn = document.getElementById('removeAttachmentBtn');
 
-    if (!input || !preview) return;
+    if (!fileInput || !previewCard) return;
 
-    const ICONS = {
-        '.pdf':  'fa-file-pdf text-danger',
-        '.doc':  'fa-file-word text-primary',
-        '.docx': 'fa-file-word text-primary',
-        '.xls':  'fa-file-excel text-success',
-        '.xlsx': 'fa-file-excel text-success',
-        '.txt':  'fa-file-alt text-secondary',
-        '.csv':  'fa-file-csv text-success',
-    };
-
-    function extOf(name) {
-        const i = name.lastIndexOf('.');
-        return i >= 0 ? name.slice(i).toLowerCase() : '';
-    }
-
-    function humanSize(bytes) {
+    function formatBytes(bytes) {
         if (bytes < 1024) return bytes + ' Б';
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
         return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
     }
 
-    function show(file) {
-        if (!file) {
-            preview.classList.add('d-none');
-            return;
-        }
-        preview.classList.remove('d-none');
-        previewName.textContent = file.name;
-        previewSize.textContent = humanSize(file.size);
-
-        if (file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = e => {
-                previewImg.src = e.target.result;
-                previewImg.classList.remove('d-none');
-                previewIcon.classList.add('d-none');
-            };
-            reader.readAsDataURL(file);
-        } else {
-            previewImg.classList.add('d-none');
-            previewIcon.className = 'fas fa-2x ' + (ICONS[extOf(file.name)] || 'fa-file text-secondary');
-            previewIcon.classList.remove('d-none');
-        }
+    function clearFile() {
+        fileInput.value = '';
+        previewCard.classList.add('d-none');
+        previewCard.classList.remove('d-flex');
+        previewImg.src = '';
+        previewImg.classList.add('d-none');
+        fileIcon.classList.remove('d-none');
     }
 
-    input.addEventListener('change', () => {
-        show(input.files[0]);
+    fileInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) {
+            clearFile();
+            return;
+        }
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = formatBytes(file.size);
+        previewCard.classList.remove('d-none');
+        previewCard.classList.add('d-flex');
+
+        if (file.type && file.type.startsWith('image/')) {
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.classList.remove('d-none');
+            fileIcon.classList.add('d-none');
+        } else {
+            previewImg.src = '';
+            previewImg.classList.add('d-none');
+            fileIcon.classList.remove('d-none');
+        }
     });
 
-    removeBtn.addEventListener('click', () => {
-        input.value = '';
-        show(null);
-    });
+    if (removeBtn) {
+        removeBtn.addEventListener('click', clearFile);
+    }
 })();
 </script>
 {% endblock %}
