@@ -40,34 +40,42 @@
                             {% endif %}
                         </div>
 
-                        {# Нижний ряд: спокойные кнопки в стиле «Моего кабинета» #}
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                {% if not org.is_default %}
+                        {# Нижний ряд кнопок внутри карточки org #}
+                        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-3 pt-2 border-top">
+                            <div class="d-flex gap-2 flex-wrap">
+                                {% if org.is_default %}
+                                    <form method="post" action="{% url 'users:organization_unset_default' %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-light border-0 btn-sm px-3 text-dark"
+                                                style="background-color: #f1f3f5;">
+                                            Убрать из основных
+                                        </button>
+                                    </form>
+                                {% else %}
                                     <form method="post" action="{% url 'users:organization_set_default' org.pk %}" class="m-0">
                                         {% csrf_token %}
                                         <button type="submit"
                                                 class="btn btn-light border-0 btn-sm px-3 text-dark"
-                                                style="background-color: #f1f3f5; min-height: 34px;">
+                                                style="background-color: #f1f3f5;">
                                             Сделать основной
                                         </button>
                                     </form>
                                 {% endif %}
 
                                 <a href="{% url 'users:organization_edit' org.pk %}"
-                                   class="btn btn-light border-0 btn-sm px-3 text-dark text-decoration-none d-inline-flex align-items-center"
-                                   style="background-color: #f1f3f5; min-height: 34px;">
+                                   class="btn btn-light border-0 btn-sm px-3 text-dark text-decoration-none"
+                                   style="background-color: #f1f3f5;">
                                     Редактировать
                                 </a>
                             </div>
 
-                            <form method="post" action="{% url 'users:organization_delete' org.pk %}"
-                                  class="m-0"
-                                  onsubmit="return confirm('Удалить организацию?');">
+                            <form method="post"
+                                  action="{% url 'users:organization_delete' org.pk %}"
+                                  onsubmit="return confirm('Удалить организацию?');"
+                                  class="m-0">
                                 {% csrf_token %}
-                                <button type="submit"
-                                        class="btn btn-link p-0 text-danger text-decoration-none small"
-                                        style="min-height: auto;">
+                                <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
                                     Удалить
                                 </button>
                             </form>

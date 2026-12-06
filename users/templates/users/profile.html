@@ -64,8 +64,17 @@
                         <div class="mb-3"></div>
                     {% endif %}
                 {% else %}
-                    <p class="text-muted mb-3">Организации не добавлены</p>
+                    {% if user.organizations.exists %}
+                        <p class="mb-3">
+                            <span class="text-muted">Основная:</span>
+                            <span class="text-muted">не выбрана</span>
+                        </p>
+                    {% else %}
+                        <p class="text-muted mb-3">Организации не добавлены</p>
+                    {% endif %}
                 {% endif %}
+
+
 
                 <a href="{% url 'users:organizations' %}"
                    class="btn btn-light d-inline-flex align-items-center border-0 btn-sm px-3 text-dark text-decoration-none"

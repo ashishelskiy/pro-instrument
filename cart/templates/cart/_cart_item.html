@@ -1,0 +1,82 @@
+<div class="border rounded-3 p-2 p-sm-3 bg-white">
+    <div class="d-flex gap-3">
+        {# Фото товара без серого фона и теней #}
+        <a href="{{ item.product.get_absolute_url }}"
+           class="flex-shrink-0 d-flex align-items-center justify-content-center"
+           style="width: 80px; height: 80px;">
+            {% if item.product %}
+                <img src="{{ item.product.display_image_url }}"
+                     alt="{{ item.product.name }}"
+                     class="shadow-none"
+                     style="max-width: 80px; max-height: 80px; object-fit: contain;">
+            {% else %}
+                <i class="fas fa-image" style="color: #ced4da; font-size: 24px;"></i>
+            {% endif %}
+        </a>
+
+        {# Правая часть: название, удаление, цена и степпер #}
+        <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <a href="{{ item.product.get_absolute_url }}"
+                       class="text-decoration-none fw-medium d-block lh-sm mb-1"
+                       style="color: #1c2126;">
+                        {{ item.product.name }}
+                    </a>
+                    {% if item.product.article %}
+                        <div class="text-muted small">Арт. {{ item.product.article }}</div>
+                    {% endif %}
+                </div>
+
+                {# Удалить позицию #}
+                <form method="post" action="{% url 'cart:cart_remove' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm border-0 text-muted p-1 lh-1"
+                            style="font-size: 1.15rem;"
+                            title="Удалить из корзины">
+                        &times;
+                    </button>
+                </form>
+            </div>
+
+            {# Низ карточки: цена строго слева, кнопки - / + строго справа #}
+            <div class="d-flex justify-content-between align-items-end gap-2 mt-2 pt-1">
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 1.05rem; color: #1c2126;">
+                        {{ item.subtotal }} ₽
+                    </div>
+                    {% if item.quantity > 1 %}
+                        <div class="text-muted" style="font-size: 0.78rem;">
+                            {{ item.product.price }} ₽ / шт.
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Кнопки - и + справа #}
+                <form method="post"
+                      action="{% url 'cart:cart_update' item.id %}"
+                      class="d-inline-flex align-items-center border rounded-2 ms-auto"
+                      style="background: #f8f9fa;">
+                    {% csrf_token %}
+                    <button type="submit"
+                            name="quantity"
+                            value="{{ item.quantity|add:'-1' }}"
+                            class="btn btn-sm border-0 px-2 py-1 fw-bold"
+                            {% if item.quantity <= 1 %}disabled{% endif %}>
+                        −
+                    </button>
+                    <span class="px-2 fw-medium small" style="min-width: 24px; text-align: center;">
+                        {{ item.quantity }}
+                    </span>
+                    <button type="submit"
+                            name="quantity"
+                            value="{{ item.quantity|add:'1' }}"
+                            class="btn btn-sm border-0 px-2 py-1 fw-bold">
+                        +
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

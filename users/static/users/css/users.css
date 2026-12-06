@@ -247,4 +247,9 @@ textarea {
     .form-floating > .form-control {
         font-size: 16px !important;
     }
+
+    .card-body.px-0 {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
 }

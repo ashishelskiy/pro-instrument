@@ -184,12 +184,6 @@ main {
 }
 
 /* ========== ФОРМА ПОИСКА ========== */
-.d-flex {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 .form-control {
     height: 38px;
 }
