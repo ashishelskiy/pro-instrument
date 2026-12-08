@@ -1510,13 +1510,22 @@
             </a>
         </div>
 
-        <div class="footer-links">
+        <div class="footer-links d-flex flex-wrap justify-content-center align-items-center gap-2 gap-md-3">
+            <a href="{% url 'pages:page_detail' slug='about' %}">О компании</a>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
+            <a href="{% url 'pages:news_list' %}">Новости</a>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
+            <a href="{% url 'pages:page_detail' slug='delivery' %}">Оплата и доставка</a>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
+            <a href="{% url 'pages:page_detail' slug='contacts' %}">Контакты</a>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
             <a href="{% url 'pages:page_detail' slug='offer' %}">Публичная оферта</a>
-            <span style="margin: 0 8px; opacity: 0.5;">|</span>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
             <a href="{% url 'pages:page_detail' slug='privacy' %}">Политика конфиденциальности</a>
-            <span style="margin: 0 8px; opacity: 0.5;">|</span>
+            <span class="opacity-50 d-none d-sm-inline">|</span>
             <a href="{% url 'users:price_request' %}">Запросить цену</a>
         </div>
+
     </div>
 </footer>
 
