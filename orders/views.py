@@ -1,21 +1,37 @@
 # orders/views.py
-from django.core.mail import send_mail, EmailMultiAlternatives
-from django.template.loader import render_to_string
+import base64
+import hashlib
+import json
+import logging
+from datetime import timedelta
+from decimal import Decimal, InvalidOperation
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render, redirect
-from django.views.generic import CreateView
-from django.urls import reverse_lazy
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db import transaction
-from cart.models import Cart
-from .models import Order, OrderItem, DeliveryMethod
-from .forms import OrderForm
-
-from tbank_securepay import PaymentInitParams, TKassaClient
-from django.http import HttpResponse
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-import json
+from django.views.decorators.http import require_POST
+from django.views.generic import CreateView
+from playwright.sync_api import sync_playwright
+from tbank_securepay import PaymentInitParams, TKassaClient
+
+from cart.models import Cart
+from catalog.models import Product
+from users.models import StockNotification
+from .cdek_service import get_city_code_by_name, get_delivery_tariffs, get_pvz_list
+from .forms import OrderForm
+from .models import DeliveryMethod, Order, OrderItem
+
+
 
 class OrderCreateView(CreateView):
     """Оформление заказа."""
@@ -298,17 +314,49 @@ def order_success(request):
 
 @login_required
 def order_invoice(request, pk):
-    """Печатная форма счёта."""
     order = get_object_or_404(Order, pk=pk)
-
-    # Проверяем доступ — свой заказ или staff
     if order.user != request.user and not request.user.is_staff:
-        return redirect('home')
+        return redirect('catalog:index')
 
-    # Считаем сумму товаров (без доставки)
-    items_total = sum(item.price * item.quantity for item in order.items.all())
+    logo_path = settings.BASE_DIR / "static" / "images" / "logo.svg"
+    logo_b64 = base64.b64encode(logo_path.read_bytes()).decode("utf-8")
 
-    return render(request, 'orders/invoice.html', {'order': order, 'items_total': items_total,})
+    sign_path = settings.BASE_DIR / "static" / "images" / "sign.jpg"
+    sign_b64 = base64.b64encode(sign_path.read_bytes()).decode("utf-8")
+
+    context = {
+        "order": order,
+        "valid_until": order.created_at + timedelta(days=5),
+        "logo_data_uri": f"data:image/svg+xml;base64,{logo_b64}",
+        "sign_data_uri": f"data:image/jpeg;base64,{sign_b64}",
+    }
+    html_string = render_to_string("orders/invoice3.html", context, request=request)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+
+        # Загружаем HTML (wait_until="networkidle" ждет загрузки всех картинок и шрифтов)
+        page.set_content(html_string, wait_until="networkidle")
+
+        # Генерируем PDF формата А4 с сохранением фоновых цветов и картинок
+        pdf_bytes = page.pdf(
+            format="A4",
+            print_background=True,
+            margin={
+                "top": "10mm",
+                "right": "10mm",
+                "bottom": "10mm",
+                "left": "10mm",
+            },
+        )
+        browser.close()
+
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = (
+        f'inline; filename="invoice_{pk}.pdf"'
+    )
+    return response
 
 
 # def pay_order(request, pk):
@@ -376,17 +424,9 @@ def pay_order(request, pk):
             messages.error(request, f'Ошибка платежа: {result.message}')
             return redirect('users:orders')
 
-
 # ============================================================
 # СИГНАЛЫ: уведомление о поступлении
 # ============================================================
-
-from django.db.models.signals import post_save
-from django.dispatch import receiver
-from catalog.models import Product
-from users.models import StockNotification
-from django.utils import timezone
-
 
 @receiver(post_save, sender=Product)
 def notify_stock_arrival(sender, instance, created, **kwargs):
@@ -450,12 +490,8 @@ def notify_stock_arrival(sender, instance, created, **kwargs):
         except Exception:
             pass
 
-import hashlib
-import json
-import logging
 
 logger = logging.getLogger(__name__)
-
 
 def _check_tbank_token(data, password):
     token_from_bank = data.get('Token')
@@ -523,12 +559,6 @@ def tbank_webhook(request):
         Order.objects.filter(pk=real_order_id).update(paid=True, status='processing')
 
     return HttpResponse('OK', content_type='text/plain')
-
-
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-import json
-from .cdek_service import get_delivery_tariffs, get_city_code_by_name, get_pvz_list
 
 
 # @csrf_exempt

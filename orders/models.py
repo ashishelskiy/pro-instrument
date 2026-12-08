@@ -1,6 +1,8 @@
 # orders/models.py
-from django.db import models
+from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
+from django.db import models
+from num2words import num2words
 
 
 class DeliveryMethod(models.Model):
@@ -154,6 +156,31 @@ class Order(models.Model):
         """Можно ли оплатить заказ (только если не оплачен и не отменен)."""
         return self.payment_method == 'card' and not self.paid and self.status != 'cancelled' and self.payment_attempts < 5
 
+    @property
+    def delivery_vat_amount(self):
+        if self.delivery_price > Decimal('0'):
+            return (self.delivery_price * Decimal('22') / Decimal('122')).quantize(
+                Decimal('0.01'), rounding=ROUND_HALF_UP
+            )
+        return Decimal('0.00')
+
+    @property
+    def vat_amount(self):
+        # Используем .all(), чтобы работала оптимизация prefetch_related
+        items_vat = sum((item.vat_amount for item in self.items.all()), Decimal('0.00'))
+        # return items_vat + self.delivery_vat_amount
+        return items_vat
+
+    @property
+    def total_in_words(self):
+        if self.total_price is None:
+            return ''
+        amount = self.total_price.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        # return num2words(amount, lang='ru', to='currency', currency='RUB', cents=False).capitalize()
+        text = num2words(amount, lang='ru', to='currency', currency='RUB', cents=False)
+        return text.replace(',', '').capitalize()
+
+
 class OrderItem(models.Model):
     """Позиция заказа."""
     order = models.ForeignKey(
@@ -186,3 +213,9 @@ class OrderItem(models.Model):
     @property
     def subtotal(self):
         return self.price * self.quantity
+
+    @property
+    def vat_amount(self):
+        return (self.subtotal * Decimal('22') / Decimal('122')).quantize(
+            Decimal('0.01'), rounding=ROUND_HALF_UP
+        )
