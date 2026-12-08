@@ -2317,6 +2317,20 @@ main {
     margin-bottom: 0;
 }
 
+/* Ссылки внутри текста статических страниц: тёмные с подчёркиванием, краснеют при наведении */
+.page-content a {
+    color: #1c2126;
+    text-decoration: underline;
+    text-decoration-color: #adb5bd;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.page-content a:hover {
+    color: #d82a20;
+    text-decoration-color: #d82a20;
+}
+
 /* Таблицы (реквизиты и т.п.) внутри статических страниц */
 .page-content table td:first-child {
     padding-right: 24px;
