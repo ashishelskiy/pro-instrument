@@ -61,7 +61,7 @@ class NewsAdmin(admin.ModelAdmin):
 
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
-    """Настройки сайта — только одна запись."""
+    """Настройки сайта."""
     fieldsets = (
         ('Основное', {
             'fields': ('site_name', 'site_description', 'logo')
@@ -70,7 +70,17 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             'fields': ('phone', 'email', 'admin_email', 'address', 'work_hours')
         }),
         ('Реквизиты', {
-            'fields': ('company_name', 'inn', 'ogrn', 'kpp', 'show_requisites_in_footer'),
+            'fields': (
+                'company_name',
+                'inn',
+                'ogrn',
+                'kpp',
+                'bank_name',
+                'bik',
+                'checking_account',
+                'corr_account',
+                'show_requisites_in_footer')
+            ,
             'classes': ('collapse',),
         }),
         ('Соцсети', {

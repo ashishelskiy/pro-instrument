@@ -98,7 +98,7 @@ class News(models.Model):
 
 
 class SiteSettings(models.Model):
-    """Глобальные настройки сайта. Должна быть одна запись."""
+    """Глобальные настройки сайта."""
     site_name = models.CharField(
         'Название сайта',
         max_length=255,
@@ -125,6 +125,10 @@ class SiteSettings(models.Model):
     inn = models.CharField('ИНН', max_length=12, blank=True)
     ogrn = models.CharField('ОГРН', max_length=15, blank=True)
     kpp = models.CharField('КПП', max_length=9, blank=True)
+    bank_name = models.CharField('Банк получателя', max_length=255, blank=True)
+    bik = models.CharField('БИК', max_length=9, blank=True)
+    checking_account = models.CharField('Расчётный счёт (р/с)', max_length=20, blank=True)
+    corr_account = models.CharField('Корреспондентский счёт (к/с)', max_length=20, blank=True)
 
     show_requisites_in_footer = models.BooleanField(
         'Показывать ИНН и КПП в футере',
