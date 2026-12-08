@@ -19,12 +19,20 @@ class Page(models.Model):
         extensions={
             "Bold": True,
             "Italic": True,
+            "HardBreak": True,  # Включает перенос строки без отступа (Shift + Enter)
             "BulletList": True,
+            "OrderedList": True,
             "ListItem": True,
             "Link": True,
-            "Heading": True,  # если хотите иметь заголовки H2/H3
+            "Heading": True,
+            "Table": True,  # Включает таблицы прямо в редакторе
+            "TableRow": True,
+            "TableHeader": True,
+            "TableCell": True,
+            "History": True,  # Кнопки Отменить / Повторить
+            "HTML": True,  # Кнопка редактирования HTML-кода
         },
-        sanitize=True,  # Включает серверную очистку HTML
+        sanitize=True,
     )
     # Поле для кода карты.
     map_embed_code = models.TextField(
