@@ -2313,6 +2313,10 @@ main {
     margin-bottom: 6px;
 }
 
+.page-content ul li p {
+    margin-bottom: 0;
+}
+
 /* Таблицы (реквизиты и т.п.) внутри статических страниц */
 .page-content table td:first-child {
     padding-right: 24px;
