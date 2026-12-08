@@ -330,7 +330,7 @@ def order_invoice(request, pk):
         "logo_data_uri": f"data:image/svg+xml;base64,{logo_b64}",
         "sign_data_uri": f"data:image/jpeg;base64,{sign_b64}",
     }
-    html_string = render_to_string("orders/invoice3.html", context, request=request)
+    html_string = render_to_string("orders/invoice.html", context, request=request)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
