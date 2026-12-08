@@ -18,7 +18,7 @@
                 {{ news.published_at|date:"d.m.Y" }}
             </div>
 
-            <h2 class="page-title">{{ news.title }}</h2>
+            <h2 class="h5 fw-bold pt-3 pb-0">{{ news.title }}</h2>
 
             {% if news.image %}
                 <img src="{{ news.image.url }}"
@@ -31,8 +31,8 @@
                 {{ news.content|safe }}
             </div>
 
-            <div class="mt-5">
-                <a href="{% url 'pages:news_list' %}" class="btn btn-outline-secondary">
+            <div class="text-center mt-5">
+                <a href="{% url 'pages:news_list' %}" class="text-muted text-decoration-none">
                     ← Все новости
                 </a>
             </div>
