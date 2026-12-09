@@ -14,10 +14,7 @@
                     <a href="{{ news.get_absolute_url }}" class="text-decoration-none">
                         <div class="card h-100 product-card">
                             {% if news.image %}
-                                <img src="{{ news.image.url }}"
-                                     class="card-img-top"
-                                     alt="{{ news.title }}"
-                                     style="height: 200px; object-fit: cover;">
+                                <img src="{{ news.image.url }}" class="w-100 rounded-3" style="height: 210px; object-fit: cover;" alt="{{ news.title }}">
                             {% endif %}
                             <div class="card-body px-0 pt-2">
                                 <div class="text-muted small mb-2">
