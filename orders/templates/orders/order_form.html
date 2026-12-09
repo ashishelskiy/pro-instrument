@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static l10n%}
 
 {% block title %}Оформление заказа - PRO-инструмент{% endblock %}
 
 {% block content %}
 <div class="container my-4">
-    <h1 class="mb-4">Оформление заказа</h1>
+    <h1 class="h4 fw-bold mb-4">Оформление заказа</h1>
 
     <form method="post" novalidate>
         {% csrf_token %}
 
         {# Скрытое поле для цены доставки СДЭК #}
-<!--        <input type="hidden" name="cdek_delivery_price" id="cdekDeliveryPrice" value="0">-->
-        <input type="hidden" name="cdek_delivery_price" id="cdekDeliveryPrice" value="{{ selected_delivery_price|default:'0' }}">
+        <input type="hidden" name="cdek_delivery_price" id="cdekDeliveryPrice"
+               value="{{ selected_delivery_price|default:'0' }}">
 
         <div class="row">
             {# ЛЕВАЯ КОЛОНКА — данные #}
@@ -20,34 +20,34 @@
 
                 {# Кто покупает #}
                 <div class="card mb-3">
-                    <div class="card-header" style="background: #f8f9fa;">
-                        <h5 class="mb-0">Покупатель</h5>
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                        <h2 class="h5 fw-bold mb-0">Покупатель</h2>
                     </div>
                     <div class="card-body">
                         {% if organization %}
-                            <div class="alert alert-success mb-3">
-                                <i class="fas fa-briefcase"></i>
-                                Заказ оформляется от организации:
-                                <strong>{{ organization.name }}</strong>
-                                (ИНН {{ organization.inn }})
-<!--                                <a href="{% url 'users:organization_unset_default' %}"-->
-<!--                                   onclick="event.preventDefault(); this.nextElementSibling.submit();"-->
-<!--                                   class="float-end small">Сменить на физлицо</a>-->
-<!--                                <form method="post"-->
-<!--                                      action="{% url 'users:organization_unset_default' %}"-->
-<!--                                      class="d-none">-->
-<!--                                    {% csrf_token %}-->
-<!--                                </form>-->
-                            </div>
+                        <div class="alert alert-success mb-3">
+                            <i class="fas fa-briefcase"></i>
+                            Заказ оформляется от организации:
+                            <strong>{{ organization.name }}</strong>
+                            (ИНН {{ organization.inn }})
+                            <!--                                <a href="{% url 'users:organization_unset_default' %}"-->
+                            <!--                                   onclick="event.preventDefault(); this.nextElementSibling.submit();"-->
+                            <!--                                   class="float-end small">Сменить на физлицо</a>-->
+                            <!--                                <form method="post"-->
+                            <!--                                      action="{% url 'users:organization_unset_default' %}"-->
+                            <!--                                      class="d-none">-->
+                            <!--                                    {% csrf_token %}-->
+                            <!--                                </form>-->
+                        </div>
                         {% else %}
-                            <div class="alert alert-info mb-3">
-                                <i class="fas fa-user"></i>
-                                Заказ оформляется как <strong>физическое лицо</strong>
-                                <strong>{{ user.get_full_name|default:user.username }}</strong>
-<!--                                {% if user.organizations.exists %}-->
-<!--                                    · <a href="{% url 'users:organizations' %}">Выбрать организацию</a>-->
-<!--                                {% endif %}-->
-                            </div>
+                        <div class="alert alert-info mb-3">
+                            <i class="fas fa-user"></i>
+                            Заказ оформляется как <strong>физическое лицо</strong>
+                            <strong>{{ user.get_full_name|default:user.username }}</strong>
+                            <!--                                {% if user.organizations.exists %}-->
+                            <!--                                    · <a href="{% url 'users:organizations' %}">Выбрать организацию</a>-->
+                            <!--                                {% endif %}-->
+                        </div>
                         {% endif %}
 
                         <div class="row">
@@ -57,7 +57,7 @@
                                 </label>
                                 {{ form.name }}
                                 {% if form.name.errors %}
-                                    <div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>
+                                <div class="text-danger small mt-1">{{ form.name.errors|striptags }}</div>
                                 {% endif %}
                             </div>
                             <div class="col-md-6 mb-3">
@@ -66,7 +66,7 @@
                                 </label>
                                 {{ form.phone }}
                                 {% if form.phone.errors %}
-                                    <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
+                                <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
                                 {% endif %}
                             </div>
                         </div>
@@ -77,53 +77,53 @@
                             </label>
                             {{ form.email }}
                             {% if form.email.errors %}
-                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
                             {% endif %}
                         </div>
                     </div>
                 </div>
 
-<!--                {# Доставка #}-->
-<!--                <div class="card mb-3">-->
-<!--                    <div class="card-header" style="background: #f8f9fa;">-->
-<!--                        <h5 class="mb-0">Доставка</h5>-->
-<!--                    </div>-->
-<!--                    <div class="card-body">-->
-<!--                        {# Поле города #}-->
-<!--                        <div class="mb-3">-->
-<!--                            <label for="{{ form.city.id_for_label }}" class="form-label">-->
-<!--                                {{ form.city.label }} <span class="text-danger">*</span>-->
-<!--                            </label>-->
-<!--                            {{ form.city }}-->
-<!--                            {% if form.city.errors %}-->
-<!--                                <div class="text-danger small mt-1">{{ form.city.errors|striptags }}</div>-->
-<!--                            {% endif %}-->
-<!--                        </div>-->
+                <!--                {# Доставка #}-->
+                <!--                <div class="card mb-3">-->
+                <!--                    <div class="card-header" style="background: #f8f9fa;">-->
+                <!--                        <h5 class="mb-0">Доставка</h5>-->
+                <!--                    </div>-->
+                <!--                    <div class="card-body">-->
+                <!--                        {# Поле города #}-->
+                <!--                        <div class="mb-3">-->
+                <!--                            <label for="{{ form.city.id_for_label }}" class="form-label">-->
+                <!--                                {{ form.city.label }} <span class="text-danger">*</span>-->
+                <!--                            </label>-->
+                <!--                            {{ form.city }}-->
+                <!--                            {% if form.city.errors %}-->
+                <!--                                <div class="text-danger small mt-1">{{ form.city.errors|striptags }}</div>-->
+                <!--                            {% endif %}-->
+                <!--                        </div>-->
 
-<!--                        {# Контейнер для вариантов доставки #}-->
-<!--                        <div class="mb-3" id="deliveryMethodsContainer">-->
-<!--                            {{ form.delivery_method }}-->
-<!--                            {% if form.delivery_method.errors %}-->
-<!--                                <div class="text-danger small mt-1">{{ form.delivery_method.errors|striptags }}</div>-->
-<!--                            {% endif %}-->
-<!--                        </div>-->
+                <!--                        {# Контейнер для вариантов доставки #}-->
+                <!--                        <div class="mb-3" id="deliveryMethodsContainer">-->
+                <!--                            {{ form.delivery_method }}-->
+                <!--                            {% if form.delivery_method.errors %}-->
+                <!--                                <div class="text-danger small mt-1">{{ form.delivery_method.errors|striptags }}</div>-->
+                <!--                            {% endif %}-->
+                <!--                        </div>-->
 
-<!--                        <div class="mb-0">-->
-<!--                            <label for="{{ form.address.id_for_label }}" class="form-label">-->
-<!--                                {{ form.address.label }}-->
-<!--                            </label>-->
-<!--                            {{ form.address }}-->
-<!--                            {% if form.address.errors %}-->
-<!--                                <div class="text-danger small mt-1">{{ form.address.errors|striptags }}</div>-->
-<!--                            {% endif %}-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                </div>-->
+                <!--                        <div class="mb-0">-->
+                <!--                            <label for="{{ form.address.id_for_label }}" class="form-label">-->
+                <!--                                {{ form.address.label }}-->
+                <!--                            </label>-->
+                <!--                            {{ form.address }}-->
+                <!--                            {% if form.address.errors %}-->
+                <!--                                <div class="text-danger small mt-1">{{ form.address.errors|striptags }}</div>-->
+                <!--                            {% endif %}-->
+                <!--                        </div>-->
+                <!--                    </div>-->
+                <!--                </div>-->
 
                 {# Доставка #}
                 <div class="card mb-3">
-                    <div class="card-header" style="background: #f8f9fa;">
-                        <h5 class="mb-0">Доставка</h5>
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                        <h2 class="h5 fw-bold mb-0">Доставка</h2>
                     </div>
                     <div class="card-body">
                         {# Выбор способа #}
@@ -131,7 +131,7 @@
                             <label class="form-label">Выберите способ получения:</label>
                             {{ form.delivery_method }}
                             {% if form.delivery_method.errors %}
-                                <div class="text-danger small mt-1">{{ form.delivery_method.errors|striptags }}</div>
+                            <div class="text-danger small mt-1">{{ form.delivery_method.errors|striptags }}</div>
                             {% endif %}
                         </div>
 
@@ -139,11 +139,12 @@
                         <div id="cdekSection" style="display: none;">
                             <div class="mb-3">
                                 <label for="{{ form.city.id_for_label }}" class="form-label">
-                                    {{ form.city.label }} <span class="text-danger" id="cityAsterisk" style="display: none;">*</span>
+                                    {{ form.city.label }} <span class="text-danger" id="cityAsterisk"
+                                                                style="display: none;">*</span>
                                 </label>
                                 {{ form.city }}
                                 {% if form.city.errors %}
-                                    <div class="text-danger small mt-1">{{ form.city.errors|striptags }}</div>
+                                <div class="text-danger small mt-1">{{ form.city.errors|striptags }}</div>
                                 {% endif %}
                             </div>
 
@@ -151,11 +152,14 @@
                                 <div class="mb-2">
                                     <strong>Выберите пункт выдачи:</strong>
                                 </div>
-                                <div id="pvzMap" style="width: 100%; height: 350px; border-radius: 8px; margin-bottom: 12px;"></div>
+                                <div id="pvzMap"
+                                     style="width: 100%; height: 350px; border-radius: 8px; margin-bottom: 12px;"></div>
                                 <div id="pvzList" style="max-height: 250px; overflow-y: auto;"></div>
 
-                                <input type="hidden" name="cdek_pvz_code" id="cdekPvzCode" value="{{ selected_pvz_code|default:'' }}">
-                                <input type="hidden" name="cdek_pvz_address" id="cdekPvzAddress" value="{{ selected_pvz_address|default:'' }}">
+                                <input type="hidden" name="cdek_pvz_code" id="cdekPvzCode"
+                                       value="{{ selected_pvz_code|default:'' }}">
+                                <input type="hidden" name="cdek_pvz_address" id="cdekPvzAddress"
+                                       value="{{ selected_pvz_address|default:'' }}">
 
                                 <div id="selectedPvzInfo" class="alert alert-info mt-2" style="display: none;">
                                     <i class="fas fa-map-marker-alt"></i>
@@ -168,11 +172,12 @@
                         {# Поле адреса (скрыто по умолчанию) #}
                         <div class="mb-0" id="addressField" style="display: none;">
                             <label for="{{ form.address.id_for_label }}" class="form-label">
-                                {{ form.address.label }} <span class="text-danger" id="addressAsterisk" style="display: none;">*</span>
+                                {{ form.address.label }} <span class="text-danger" id="addressAsterisk"
+                                                               style="display: none;">*</span>
                             </label>
                             {{ form.address }}
                             {% if form.address.errors %}
-                                <div class="text-danger small mt-1">{{ form.address.errors|striptags }}</div>
+                            <div class="text-danger small mt-1">{{ form.address.errors|striptags }}</div>
                             {% endif %}
                         </div>
                     </div>
@@ -180,21 +185,21 @@
 
                 {# Оплата #}
                 <div class="card mb-3">
-                    <div class="card-header" style="background: #f8f9fa;">
-                        <h5 class="mb-0">Оплата</h5>
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                        <h2 class="h5 fw-bold mb-0">Оплата</h2>
                     </div>
                     <div class="card-body">
                         {{ form.payment_method }}
                         {% if form.payment_method.errors %}
-                            <div class="text-danger small mt-1">{{ form.payment_method.errors|striptags }}</div>
+                        <div class="text-danger small mt-1">{{ form.payment_method.errors|striptags }}</div>
                         {% endif %}
                     </div>
                 </div>
 
                 {# Комментарий #}
                 <div class="card mb-3">
-                    <div class="card-header" style="background: #f8f9fa;">
-                        <h5 class="mb-0">Комментарий</h5>
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                        <h2 class="h5 fw-bold mb-0">Комментарий</h2>
                     </div>
                     <div class="card-body">
                         {{ form.comment }}
@@ -203,56 +208,64 @@
 
             </div>
 
-            {# ПРАВАЯ КОЛОНКА — корзина #}
+            {# ПРАВАЯ КОЛОНКА — Ваш заказ #}
             <div class="col-lg-4">
-                <div class="card" style="position: sticky; top: 20px;">
-                    <div class="card-header" style="background: #f8f9fa;">
-                        <h5 class="mb-0">Ваш заказ</h5>
+                <div class="card border-0 bg-transparent" style="position: sticky; top: 20px;">
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                        <h2 class="h5 fw-bold mb-0">Ваш заказ</h2>
                     </div>
                     <div class="card-body">
                         {% for item in cart.items.all %}
-                            <div class="d-flex justify-content-between mb-2 pb-2" style="border-bottom: 1px solid #eee;">
-                                <div style="flex: 1;">
-                                    <div style="font-size: 0.85rem;">{{ item.product.name|truncatechars:40 }}</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">
-                                        {{ item.quantity }} × {{ item.product.price }} ₽
-                                    </div>
-                                </div>
-                                <div style="font-weight: 600; white-space: nowrap; margin-left: 10px;">
-                                    {{ item.subtotal }} ₽
-                                </div>
+                        <div class="d-flex justify-content-between align-items-start gap-3 {% if not forloop.last %}mb-3{% endif %}">
+                            <div>
+                                <div class="fw-medium lh-sm">{{ item.product.name }}</div>
+                                <div class="text-muted small">{{ item.quantity }} × {{ item.product.price }} ₽</div>
                             </div>
+                            <div class="fw-bold text-end text-nowrap">
+                                {{ item.subtotal }} ₽
+                            </div>
+                        </div>
                         {% endfor %}
 
-                        {# Стоимость доставки (скрыта, пока не выбрана) #}
-                        <div class="d-flex justify-content-between mt-3 pt-3" id="deliveryPriceRow" style="border-top: 1px solid #eee; display: none;">
-                            <span class="text-muted">Доставка:</span>
-                            <span id="deliveryPriceValue">0 ₽</span>
+                        {# Стоимость доставки #}
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3" id="deliveryPriceRow"
+                             style="border-top: 1px solid #eee;">
+                            <span class="fw-medium">Доставка:</span>
+                            <span id="deliveryPriceValue" class="fw-bold text-end text-nowrap">0,00 ₽</span>
                         </div>
 
                         {# Итого #}
-                        <div class="d-flex justify-content-between mt-2 pt-2" style="border-top: 2px solid #eee;">
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2"
+                             style="border-top: 2px solid #eee;">
                             <strong>Итого:</strong>
-                            <strong id="orderTotal" style="font-size: 1.2rem; color: #d82a20;">{{ cart.total_price }} ₽</strong>
+                            <strong id="orderTotal" style="font-size: 1.2rem; color: #d82a20;">{{ cart.total_price }}
+                                ₽</strong>
                         </div>
 
                         <p class="text-muted small mt-3 mb-0">
                             Нажимая «Оформить заказ», вы соглашаетесь с условиями
-                            <a href="{% url 'pages:page_detail' slug='offer' %}" target="_blank">публичной оферты</a>
+                            <a href="{% url 'pages:page_detail' slug='offer' %}" target="_blank"
+                               class="text-decoration-none">публичной оферты</a>
                             и
-                            <a href="{% url 'pages:page_detail' slug='privacy' %}" target="_blank">политикой конфиденциальности</a>.
+                            <a href="{% url 'pages:page_detail' slug='privacy' %}" target="_blank"
+                               class="text-decoration-none">политикой конфиденциальности</a>.
                         </p>
 
-                        <button type="submit" class="btn btn-danger w-100 mt-3">
-                            <i class="fas fa-check"></i> Оформить заказ
+                        <button type="submit"
+                                class="btn w-100 py-2 mt-3 fw-medium"
+                                style="background-color: #d82a20; color: #fff;">
+                            Оформить заказ
                         </button>
 
-                        <a href="{% url 'cart:cart_detail' %}" class="btn btn-link w-100 mt-2">
-                            ← Вернуться в корзину
-                        </a>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'cart:cart_detail' %}" class="text-muted text-decoration-none">
+                                ← Вернуться в корзину
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
+
 
         </div>
     </form>
@@ -261,222 +274,185 @@
 {# Подключение Яндекс.Карт — ключ получите на https://developer.tech.yandex.ru/ #}
 <script src="https://api-maps.yandex.ru/2.1/?apikey=ВАШ_КЛЮЧ_ЯНДЕКС_КАРТ&lang=ru_RU" type="text/javascript"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const cartTotal = parseFloat('{{ cart.total_price }}'.replace(',', '.')) || 0;
-    const totalEl = document.getElementById('orderTotal');
+    document.addEventListener('DOMContentLoaded', function() {
+        const cartTotal = parseFloat('{{ cart.total_price|unlocalize }}') || 0;
+        const totalEl = document.getElementById('orderTotal');
 
-    // Элементы для СДЭК
-    const cityInput = document.getElementById('id_city');
-    const cdekSection = document.getElementById('cdekSection');
-    const addressField = document.getElementById('addressField');
-    const pvzSection = document.getElementById('pvzSection');
-    const pvzList = document.getElementById('pvzList');
-    const pvzCodeInput = document.getElementById('cdekPvzCode');
-    const pvzAddressInput = document.getElementById('cdekPvzAddress');
-    const selectedPvzInfo = document.getElementById('selectedPvzInfo');
-    const selectedPvzName = document.getElementById('selectedPvzName');
-    const selectedPvzAddress = document.getElementById('selectedPvzAddress');
+        // Элементы для СДЭК
+        const cityInput = document.getElementById('id_city');
+        const cdekSection = document.getElementById('cdekSection');
+        const addressField = document.getElementById('addressField');
+        const pvzSection = document.getElementById('pvzSection');
+        const pvzList = document.getElementById('pvzList');
+        const pvzCodeInput = document.getElementById('cdekPvzCode');
+        const pvzAddressInput = document.getElementById('cdekPvzAddress');
+        const selectedPvzInfo = document.getElementById('selectedPvzInfo');
+        const selectedPvzName = document.getElementById('selectedPvzName');
+        const selectedPvzAddress = document.getElementById('selectedPvzAddress');
 
-    let map = null;
-    let mapReady = false;
-    let placemarks = [];
+        let map = null;
+        let mapReady = false;
+        let placemarks = [];
 
-    // Инициализация карты
-    if (typeof ymaps !== 'undefined') {
-        ymaps.ready(function() {
-            map = new ymaps.Map('pvzMap', {
-                center: [59.9343, 30.3351],
-                zoom: 10,
-                controls: ['zoomControl', 'fullscreenControl']
+        // Инициализация карты
+        if (typeof ymaps !== 'undefined') {
+            ymaps.ready(function() {
+                map = new ymaps.Map('pvzMap', {
+                    center: [59.9343, 30.3351],
+                    zoom: 10,
+                    controls: ['zoomControl', 'fullscreenControl']
+                });
+                mapReady = true;
             });
-            mapReady = true;
-        });
-    }
+        }
 
-        function updateDeliveryUI() {
-        const selected = document.querySelector('input[name="delivery_method"]:checked');
-        if (!selected) return;
+            function updateDeliveryUI() {
+            const selected = document.querySelector('input[name="delivery_method"]:checked');
+            if (!selected) return;
 
-        const val = selected.value;
-        const label = selected.closest('label');
-        const labelText = label ? label.innerText.toLowerCase() : '';
+            const val = selected.value;
+            const label = selected.closest('label');
+            const labelText = label ? label.innerText.toLowerCase() : '';
 
-        const cityAsterisk = document.getElementById('cityAsterisk');
-        const addressAsterisk = document.getElementById('addressAsterisk');
+            const cityAsterisk = document.getElementById('cityAsterisk');
+            const addressAsterisk = document.getElementById('addressAsterisk');
 
-        // 👇 ИЩЕМ КНОПКИ ОПЛАТЫ ПО ИХ ЗНАЧЕНИЮ (value) 👇
-        const cashRadio = document.querySelector('input[name="payment_method"][value="cash"]');
-        const cardRadio = document.querySelector('input[name="payment_method"][value="card"]');
+            // 👇 ИЩЕМ КНОПКИ ОПЛАТЫ ПО ИХ ЗНАЧЕНИЮ (value) 👇
+            const cashRadio = document.querySelector('input[name="payment_method"][value="cash"]');
+            const cardRadio = document.querySelector('input[name="payment_method"][value="card"]');
 
-        // 1. СДЭК
-        if (val === 'cdek' || labelText.includes('сдэк')) {
-            cdekSection.style.display = 'block';
-            addressField.style.display = 'none';
+            // 1. СДЭК
+            if (val === 'cdek' || labelText.includes('сдэк')) {
+                cdekSection.style.display = 'block';
+                addressField.style.display = 'none';
 
-            if (cityAsterisk) cityAsterisk.style.display = 'inline';
-            if (addressAsterisk) addressAsterisk.style.display = 'none';
+                if (cityAsterisk) cityAsterisk.style.display = 'inline';
+                if (addressAsterisk) addressAsterisk.style.display = 'none';
 
-            // Скрываем наличные
-            if (cashRadio) {
-                const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
-                if (wrapper) wrapper.style.display = 'none';
+                // Скрываем наличные
+                if (cashRadio) {
+                    const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
+                    if (wrapper) wrapper.style.display = 'none';
 
-                if (cashRadio.checked && cardRadio) {
-                    cardRadio.checked = true;
+                    if (cashRadio.checked && cardRadio) {
+                        cardRadio.checked = true;
+                    }
+                }
+            }
+            // 2. Самовывоз
+            else if (labelText.includes('самовывоз')) {
+                cdekSection.style.display = 'none';
+                addressField.style.display = 'none';
+
+                if (cityAsterisk) cityAsterisk.style.display = 'none';
+                if (addressAsterisk) addressAsterisk.style.display = 'none';
+
+                if (cashRadio) {
+                    const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
+                    if (wrapper) wrapper.style.display = 'block';
+                }
+            }
+            // 3. Курьер
+            else {
+                cdekSection.style.display = 'none';
+                addressField.style.display = 'block';
+
+                if (cityAsterisk) cityAsterisk.style.display = 'none';
+                if (addressAsterisk) addressAsterisk.style.display = 'inline';
+
+                if (cashRadio) {
+                    const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
+                    if (wrapper) wrapper.style.display = 'block';
                 }
             }
         }
-        // 2. Самовывоз
-        else if (labelText.includes('самовывоз')) {
-            cdekSection.style.display = 'none';
-            addressField.style.display = 'none';
 
-            if (cityAsterisk) cityAsterisk.style.display = 'none';
-            if (addressAsterisk) addressAsterisk.style.display = 'none';
-
-            if (cashRadio) {
-                const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
-                if (wrapper) wrapper.style.display = 'block';
-            }
-        }
-        // 3. Курьер
-        else {
-            cdekSection.style.display = 'none';
-            addressField.style.display = 'block';
-
-            if (cityAsterisk) cityAsterisk.style.display = 'none';
-            if (addressAsterisk) addressAsterisk.style.display = 'inline';
-
-            if (cashRadio) {
-                const wrapper = cashRadio.closest('.form-check') || cashRadio.parentElement;
-                if (wrapper) wrapper.style.display = 'block';
-            }
-        }
-    }
-
-    // Вешаем события на радиокнопки
-    document.querySelectorAll('input[name="delivery_method"]').forEach(radio => {
-        radio.addEventListener('change', updateDeliveryUI);
-    });
-    updateDeliveryUI(); // Запускаем при загрузке
-
-    // Отрисовка ПВЗ
-    function renderPvz(pvzData) {
-        if (mapReady) placemarks.forEach(p => map.geoObjects.remove(p));
-        placemarks = [];
-        pvzList.innerHTML = '';
-
-        if (!pvzData.length) {
-            pvzList.innerHTML = '<div class="text-muted p-2">В этом городе нет ПВЗ</div>';
-            pvzSection.style.display = 'block';
-            return;
-        }
-
-        if (mapReady) map.setCenter([pvzData[0].lat, pvzData[0].lon], 11);
-
-        pvzData.forEach((pvz, idx) => {
-            const item = document.createElement('div');
-            item.className = 'pvz-item border rounded p-2 mb-1';
-            item.id = `pvz-item-${idx}`;
-            item.style.cursor = 'pointer';
-            item.innerHTML = `
-                <div><strong>${pvz.name}</strong></div>
-                <div class="small text-muted">${pvz.address}</div>
-                <div class="small text-muted">${pvz.work_time || ''}</div>
-            `;
-
-            item.addEventListener('click', () => window.highlightPvz(idx, pvz.code, pvz.name, pvz.address, pvz.lat, pvz.lon));
-
-            if (mapReady) {
-                const placemark = new ymaps.Placemark(
-                    [pvz.lat, pvz.lon],
-                    {
-                        balloonContentHeader: pvz.name,
-                        balloonContentBody: `
-                            <div>${pvz.address}</div>
-                            <div class="text-muted small">${pvz.work_time || ''}</div>
-                            <button type="button" class="btn btn-sm btn-danger mt-2" onclick="confirmPvz(${idx}, '${pvz.code}', '${pvz.name.replace(/'/g, "\\'")}', '${pvz.address.replace(/'/g, "\\'")}')">
-                                Выбрать этот ПВЗ
-                            </button>
-                        `,
-                    },
-                    { preset: 'islands#redDotIcon' }
-                );
-                placemark.events.add('click', () => window.highlightPvz(idx, pvz.code, pvz.name, pvz.address, pvz.lat, pvz.lon));
-                map.geoObjects.add(placemark);
-                placemarks.push(placemark);
-            }
-            pvzList.appendChild(item);
+        // Вешаем события на радиокнопки
+        document.querySelectorAll('input[name="delivery_method"]').forEach(radio => {
+            radio.addEventListener('change', updateDeliveryUI);
         });
-        pvzSection.style.display = 'block';
-    }
+        updateDeliveryUI(); // Запускаем при загрузке
 
-    // Выделение ПВЗ
-    window.highlightPvz = function(idx, code, name, address, lat, lon) {
-        document.querySelectorAll('.pvz-item').forEach(el => el.classList.remove('border-danger', 'bg-light'));
-        const activeItem = document.getElementById(`pvz-item-${idx}`);
-        if (activeItem) {
-            activeItem.classList.add('border-danger', 'bg-light');
-            activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        if (mapReady && lat && lon) map.setCenter([lat, lon], 14);
-    };
+        // Отрисовка ПВЗ
+        function renderPvz(pvzData) {
+            if (mapReady) placemarks.forEach(p => map.geoObjects.remove(p));
+            placemarks = [];
+            pvzList.innerHTML = '';
 
-    // Подтверждение выбора ПВЗ
-    window.confirmPvz = function(idx, code, name, address) {
-        pvzCodeInput.value = code;
-        pvzAddressInput.value = address;
-        selectedPvzName.textContent = name;
-        selectedPvzAddress.textContent = address;
-        selectedPvzInfo.style.display = 'block';
-        window.highlightPvz(idx, code, name, address, 0, 0);
-        calculateDelivery();
-    };
-
-    // Расчет доставки
-    async function calculateDelivery() {
-        const cityName = cityInput.value.trim();
-        if (!cityName) return;
-
-        try {
-            const resp = await fetch('{% url "orders:cdek_calculate" %}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'),
-                },
-                body: JSON.stringify({ city_name: cityName }),
-            });
-            const data = await resp.json();
-            if (data.tariff) {
-                const price = data.tariff.price;
-                document.getElementById('deliveryPriceRow').style.display = 'flex';
-                document.getElementById('deliveryPriceValue').textContent = price.toFixed(2).replace('.', ',') + ' ₽';
-                document.getElementById('cdekDeliveryPrice').value = price;
-                updateTotal(price);
+            if (!pvzData.length) {
+                pvzList.innerHTML = '<div class="text-muted p-2">В этом городе нет ПВЗ</div>';
+                pvzSection.style.display = 'block';
+                return;
             }
-        } catch (e) {
-            console.error('Ошибка расчета:', e);
-        }
-    }
 
-    function updateTotal(deliveryPrice = 0) {
-        totalEl.textContent = (cartTotal + deliveryPrice).toFixed(2).replace('.', ',') + ' ₽';
-    }
-    updateTotal();
+            if (mapReady) map.setCenter([pvzData[0].lat, pvzData[0].lon], 11);
 
-    // Ввод города
-    let timer = null;
-    cityInput.addEventListener('input', function() {
-        clearTimeout(timer);
-        const cityName = cityInput.value.trim();
-        if (!cityName || cityName.length < 2) {
-            pvzSection.style.display = 'none';
-            return;
+            pvzData.forEach((pvz, idx) => {
+                const item = document.createElement('div');
+                item.className = 'pvz-item border rounded p-2 mb-1';
+                item.id = `pvz-item-${idx}`;
+                item.style.cursor = 'pointer';
+                item.innerHTML = `
+                    <div><strong>${pvz.name}</strong></div>
+                    <div class="small text-muted">${pvz.address}</div>
+                    <div class="small text-muted">${pvz.work_time || ''}</div>
+                `;
+
+                item.addEventListener('click', () => window.highlightPvz(idx, pvz.code, pvz.name, pvz.address, pvz.lat, pvz.lon));
+
+                if (mapReady) {
+                    const placemark = new ymaps.Placemark(
+                        [pvz.lat, pvz.lon],
+                        {
+                            balloonContentHeader: pvz.name,
+                            balloonContentBody: `
+                                <div>${pvz.address}</div>
+                                <div class="text-muted small">${pvz.work_time || ''}</div>
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="confirmPvz(${idx}, '${pvz.code}', '${pvz.name.replace(/'/g, "\\'")}', '${pvz.address.replace(/'/g, "\\'")}')">
+                                    Выбрать этот ПВЗ
+                                </button>
+                            `,
+                        },
+                        { preset: 'islands#redDotIcon' }
+                    );
+                    placemark.events.add('click', () => window.highlightPvz(idx, pvz.code, pvz.name, pvz.address, pvz.lat, pvz.lon));
+                    map.geoObjects.add(placemark);
+                    placemarks.push(placemark);
+                }
+                pvzList.appendChild(item);
+            });
+            pvzSection.style.display = 'block';
         }
-        timer = setTimeout(async () => {
+
+        // Выделение ПВЗ
+        window.highlightPvz = function(idx, code, name, address, lat, lon) {
+            document.querySelectorAll('.pvz-item').forEach(el => el.classList.remove('border-danger', 'bg-light'));
+            const activeItem = document.getElementById(`pvz-item-${idx}`);
+            if (activeItem) {
+                activeItem.classList.add('border-danger', 'bg-light');
+                activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            if (mapReady && lat && lon) map.setCenter([lat, lon], 14);
+        };
+
+        // Подтверждение выбора ПВЗ
+        window.confirmPvz = function(idx, code, name, address) {
+            pvzCodeInput.value = code;
+            pvzAddressInput.value = address;
+            selectedPvzName.textContent = name;
+            selectedPvzAddress.textContent = address;
+            selectedPvzInfo.style.display = 'block';
+            window.highlightPvz(idx, code, name, address, 0, 0);
+            calculateDelivery();
+        };
+
+        // Расчет доставки
+        async function calculateDelivery() {
+            const cityName = cityInput.value.trim();
+            if (!cityName) return;
+
             try {
-                const resp = await fetch('{% url "orders:cdek_pvz_list" %}', {
+                const resp = await fetch('{% url "orders:cdek_calculate" %}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -485,33 +461,80 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: JSON.stringify({ city_name: cityName }),
                 });
                 const data = await resp.json();
-                if (data.pvz) renderPvz(data.pvz);
+                if (data.tariff) {
+                    const price = data.tariff.price;
+                    document.getElementById('deliveryPriceRow').style.display = 'flex';
+                    document.getElementById('deliveryPriceValue').textContent = parseFloat(price).toLocaleString('ru-RU', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + ' ₽';
+                    document.getElementById('cdekDeliveryPrice').value = price;
+                    updateTotal(price);
+                }
             } catch (e) {
-                console.error('Ошибка загрузки ПВЗ:', e);
-            }
-        }, 600);
-    });
-
-    function getCookie(name) {
-        const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
-        return v ? v.pop() : '';
-    }
-
-    // Восстановление после ошибки формы
-    if (cityInput && cityInput.value.trim().length >= 2) {
-        cityInput.dispatchEvent(new Event('input'));
-        if (pvzCodeInput && pvzCodeInput.value) {
-            selectedPvzName.textContent = 'Ранее выбранный ПВЗ';
-            selectedPvzAddress.textContent = pvzAddressInput.value || pvzCodeInput.value;
-            selectedPvzInfo.style.display = 'block';
-            const savedPrice = parseFloat(document.getElementById('cdekDeliveryPrice').value) || 0;
-            if (savedPrice > 0) {
-                document.getElementById('deliveryPriceRow').style.display = 'flex';
-                document.getElementById('deliveryPriceValue').textContent = savedPrice.toFixed(2).replace('.', ',') + ' ₽';
-                updateTotal(savedPrice);
+                console.error('Ошибка расчета:', e);
             }
         }
-    }
-});
+
+        function updateTotal(deliveryPrice = 0) {
+            const total = cartTotal + (parseFloat(deliveryPrice) || 0);
+            totalEl.textContent = total.toLocaleString('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' ₽';
+        }
+        updateTotal();
+
+        // Ввод города
+        let timer = null;
+        cityInput.addEventListener('input', function() {
+            clearTimeout(timer);
+            const cityName = cityInput.value.trim();
+            if (!cityName || cityName.length < 2) {
+                pvzSection.style.display = 'none';
+                return;
+            }
+            timer = setTimeout(async () => {
+                try {
+                    const resp = await fetch('{% url "orders:cdek_pvz_list" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                        body: JSON.stringify({ city_name: cityName }),
+                    });
+                    const data = await resp.json();
+                    if (data.pvz) renderPvz(data.pvz);
+                } catch (e) {
+                    console.error('Ошибка загрузки ПВЗ:', e);
+                }
+            }, 600);
+        });
+
+        function getCookie(name) {
+            const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return v ? v.pop() : '';
+        }
+
+        // Восстановление после ошибки формы
+        if (cityInput && cityInput.value.trim().length >= 2) {
+            cityInput.dispatchEvent(new Event('input'));
+            if (pvzCodeInput && pvzCodeInput.value) {
+                selectedPvzName.textContent = 'Ранее выбранный ПВЗ';
+                selectedPvzAddress.textContent = pvzAddressInput.value || pvzCodeInput.value;
+                selectedPvzInfo.style.display = 'block';
+                const savedPrice = parseFloat(document.getElementById('cdekDeliveryPrice').value) || 0;
+                if (savedPrice > 0) {
+                    document.getElementById('deliveryPriceRow').style.display = 'flex';
+                    document.getElementById('deliveryPriceValue').textContent = parseFloat(price).toLocaleString('ru-RU', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + ' ₽';
+                    updateTotal(savedPrice);
+                }
+            }
+        }
+    });
 </script>
 {% endblock %}
