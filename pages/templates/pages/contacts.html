@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:page.title }}{% endblock %}
+{% block description %}{{ page.meta_description|default:page.title }}{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">{{ page.title }}</h1>
+
+    <div class="row g-4 align-items-stretch">
+        {# Левая колонка: карточка с контактами #}
+        <div class="col-lg-5">
+            <div class="bg-white rounded-3 shadow-sm p-3 p-lg-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h2 class="h5 fw-bold mb-3">Магазин ПРО-Инструмент.ру</h2>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Адрес магазина и пункта выдачи:</div>
+                        <div class="fw-medium">347932, Ростовская область, г. Таганрог, ул. Мариупольское шоссе, 1 «А»</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Телефоны:</div>
+                        <div><a href="tel:+78634454591" class="fw-bold text-decoration-none fs-5">+7 (8634) 45-45-91</a></div>
+                        <div><a href="tel:+79043475788" class="fw-bold text-decoration-none fs-5">+7 (904) 347-57-88</a></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Электронная почта:</div>
+                        <a href="mailto:ooo-eksinus@yandex.ru" class="fw-medium">ooo-eksinus@yandex.ru</a>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Режим работы:</div>
+                        <div class="fw-medium">Пн–Пт: 08:30 – 18:00</div>
+                        <div class="text-muted small">Сб–Вс: выходной</div>
+                    </div>
+                </div>
+
+                <div class="pt-3 mt-3 border-top small text-muted">
+                    ООО «ЭКСИНУС» · ИНН 6154160855<br>
+                    <a href="{% url 'pages:page_detail' slug='about' %}" class="text-decoration-none">
+                        Полные реквизиты организации →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {# Правая колонка: карта 2ГИС во всю высоту #}
+        <div class="col-lg-7">
+            <div class="page-map-box rounded-3 overflow-hidden shadow-sm h-100 bg-white">
+                {% if page.map_embed_code %}
+                    {{ page.map_embed_code|safe }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
