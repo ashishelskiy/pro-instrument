@@ -2348,3 +2348,20 @@ main {
         padding-right: 12px;
     }
 }
+
+/* Текстовые ссылки в контенте и контактах */
+.page-content a,
+.content-link {
+    color: #1c2126;
+    text-decoration: underline;
+    text-decoration-color: #adb5bd;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.page-content a:hover,
+.content-link:hover {
+    color: #d82a20;
+    text-decoration-color: #d82a20;
+}
+

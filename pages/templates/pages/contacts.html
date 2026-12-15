@@ -5,41 +5,42 @@
 {% block description %}{{ page.meta_description|default:page.title }}{% endblock %}
 
 {% block content %}
-    <h1 class="page-title">{{ page.title }}</h1>
+    <h1 class="h4 fw-bold mb-4">{{ page.title }}</h1>
 
     <div class="row g-4 align-items-stretch">
-        {# Левая колонка: карточка с контактами #}
+        {# Левая колонка: контакты #}
         <div class="col-lg-5">
-            <div class="bg-white rounded-3 shadow-sm p-3 p-lg-4 h-100 d-flex flex-column justify-content-between">
+            <div class="h-100 d-flex flex-column">
                 <div>
-                    <h2 class="h5 fw-bold mb-3">Магазин ПРО-Инструмент.ру</h2>
+                    <h2 class="h5 fw-bold mb-3">Магазин {{ site_settings.site_name|default:"ПРО-Инструмент.ру" }}</h2>
 
                     <div class="mb-3">
                         <div class="text-muted small">Адрес магазина и пункта выдачи:</div>
-                        <div class="fw-medium">347932, Ростовская область, г. Таганрог, ул. Мариупольское шоссе, 1 «А»</div>
+                        <div class="fw-medium">{{ site_settings.address|default:"347932, Ростовская область, г. Таганрог, ул. Мариупольское шоссе, 1 «А»" }}</div>
                     </div>
 
                     <div class="mb-3">
                         <div class="text-muted small">Телефоны:</div>
-                        <div><a href="tel:+78634454591" class="fw-bold text-decoration-none fs-5">+7 (8634) 45-45-91</a></div>
                         <div><a href="tel:+79043475788" class="fw-bold text-decoration-none fs-5">+7 (904) 347-57-88</a></div>
+                        <div><a href="tel:+78634454591" class="fw-bold text-decoration-none fs-5">+7 (8634) 45-45-91</a></div>
                     </div>
 
                     <div class="mb-3">
                         <div class="text-muted small">Электронная почта:</div>
-                        <a href="mailto:ooo-eksinus@yandex.ru" class="fw-medium">ooo-eksinus@yandex.ru</a>
+                        <a href="mailto:{{ site_settings.email|default:'ooo-eksinus@yandex.ru' }}" class="fw-medium content-link">
+                            {{ site_settings.email|default:"ooo-eksinus@yandex.ru" }}
+                        </a>
                     </div>
 
                     <div class="mb-3">
                         <div class="text-muted small">Режим работы:</div>
-                        <div class="fw-medium">Пн–Пт: 08:30 – 18:00</div>
-                        <div class="text-muted small">Сб–Вс: выходной</div>
+                        <div class="fw-medium">{{ site_settings.work_hours|default:"Пн–Пт: 08:30 – 18:00" }}</div>
                     </div>
                 </div>
 
-                <div class="pt-3 mt-3 border-top small text-muted">
-                    ООО «ЭКСИНУС» · ИНН 6154160855<br>
-                    <a href="{% url 'pages:page_detail' slug='about' %}" class="text-decoration-none">
+                <div class="pt-3 mt-2 border-top small text-muted">
+                    {{ site_settings.company_name|default:"ООО «ЭКСИНУС»" }} · ИНН {{ site_settings.inn|default:"6154160855" }}<br>
+                    <a href="{% url 'pages:page_detail' slug='about' %}" class="content-link">
                         Полные реквизиты организации →
                     </a>
                 </div>
