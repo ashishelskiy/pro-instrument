@@ -9,13 +9,14 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-import os
 from pathlib import Path
-from decouple import config, Csv
+
 import httpx_system_certs
+from decouple import Csv, config
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 # ============================================================
 # SECURITY
@@ -40,6 +41,27 @@ ALLOWED_HOSTS = config(
     default='127.0.0.1,localhost',
     cast=Csv()
 )
+
+if not DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://a2infinity.ru',
+        'https://pro-instrument.a2infinity.ru',
+        'https://pro-instrument.ru',
+        'https://www.pro-instrument.ru',
+    ]
+
+    # Перенаправление всего HTTP-трафика на HTTPS
+    SECURE_SSL_REDIRECT = True
+
+    # Защита куки (передача только по HTTPS)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    # Защита от подмены типов контента и XSS
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    # Если сайт работает за прокси (Nginx / Beget), чтобы Django видел HTTPS
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -102,15 +124,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'pro_instrument.wsgi.application'
 
-
 # ============================================================
 # DATABASE
 # ============================================================
-
-# ============================================================
-# DATABASE
-# ============================================================
-
 if DEBUG:
     # Локальная разработка — SQLite
     DATABASES = {
@@ -132,7 +148,6 @@ else:
         }
     }
 
-
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -151,18 +166,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
-
 LANGUAGE_CODE = 'ru-ru'
-
 TIME_ZONE = 'Europe/Moscow'
-
 USE_I18N = True
-
 USE_TZ = True
 
+USE_THOUSAND_SEPARATOR = True
+THOUSAND_SEPARATOR = '\u00a0'
+DECIMAL_SEPARATOR = ','
 
 # ============================================================
 # STATIC & MEDIA
@@ -175,20 +188,35 @@ STATIC_ROOT = config('STATIC_ROOT', default=str(BASE_DIR / 'staticfiles'))
 MEDIA_ROOT = config('MEDIA_ROOT', default=str(BASE_DIR / 'media'))
 
 # WhiteNoise: сжатие и кэширование статики
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# ============================================================
+# AUTH
+# ============================================================
+
 # Пользовательская модель
 AUTH_USER_MODEL = 'users.User'
+
+AUTHENTICATION_BACKENDS = [
+    'users.backends.EmailOrUsernameBackend',
+    'django.contrib.auth.backends.ModelBackend',  # fallback для админки
+]
 
 # URL для входа и выхода
 LOGIN_URL = '/users/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
-
 
 # ============================================================
 # EMAIL

@@ -1,6 +1,8 @@
 # users/admin.py
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django import forms
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -10,11 +12,60 @@ from .models import (
 )
 
 
+class CustomUserCreationForm(UserCreationForm):
+    """Форма создания юзера в админке: требуем email, username = email."""
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('email', 'phone')  # Убрали username из обязательных
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('Пользователь с таким email уже существует')
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        # Принудительно делаем username = email
+        user.username = self.cleaned_data['email']
+        if commit:
+            user.save()
+        return user
+
+
+class CustomUserChangeForm(UserChangeForm):
+    """Форма редактирования: синхронизируем username при смене email."""
+    class Meta(UserChangeForm.Meta):
+        model = User
+        fields = '__all__'
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Пользователь с таким email уже существует')
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if user.email:
+            user.email = user.email.strip().lower()
+            user.username = user.email
+        if commit:
+            user.save()
+        return user
+
+
+# --- АДМИНКА ---
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
+    # Подключаем наши формы
+    form = CustomUserChangeForm
+    add_form = CustomUserCreationForm
+
     list_display = (
         'username', 'email', 'phone',
-        'current_buyer',          # ← новая колонка
+        'current_buyer',
         'is_staff', 'is_active',
     )
     search_fields = ('username', 'email', 'phone')
@@ -22,18 +73,23 @@ class CustomUserAdmin(UserAdmin):
         'is_staff', 'is_active', 'is_superuser', 'gender', 'agree_to_terms',
     )
 
-    fieldsets = UserAdmin.fieldsets + (
-        ('Дополнительная информация', {
-            'fields': ('phone', 'gender', 'birth_date', 'middle_name'),
+    # Переопределяем fieldsets (чтобы в создании не было username)
+    fieldsets = (
+        (None, {'fields': ('email', 'password')}),  # Вместо username — email
+        ('Персональная информация', {
+            'fields': ('first_name', 'last_name', 'middle_name', 'phone', 'gender', 'birth_date')
         }),
-        ('Согласие', {
-            'fields': ('agree_to_terms', 'agreed_at'),
+        ('Права доступа', {
+            'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
         }),
+        ('Важные даты', {'fields': ('last_login', 'date_joined')}),
+        ('Согласие', {'fields': ('agree_to_terms', 'agreed_at')}),
     )
 
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Дополнительная информация', {
-            'fields': ('phone', 'gender', 'birth_date', 'middle_name'),
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('email', 'phone', 'password1', 'password2'),
         }),
     )
 
@@ -41,35 +97,28 @@ class CustomUserAdmin(UserAdmin):
 
     @admin.display(description='Покупает как')
     def current_buyer(self, obj):
-        """Показывает, от кого оформляются заказы: от организации или от физлица."""
         org = obj.default_organization
         if org:
-            return format_html(
-                '<span style="color: #28a745;">🏢 {}</span>',
-                org.name
-            )
-        return format_html(
-            '<span style="color: #999;">👤 физлицо</span>'
-        )
+            return format_html('<span style="color: #28a745;">🏢 {}</span>', org.name)
+        return format_html('<span style="color: #999;">👤 физлицо</span>')
 
     def get_queryset(self, request):
-        """Оптимизация: подгружаем организации одним запросом."""
         return super().get_queryset(request).prefetch_related('organizations')
 
     actions = ['block_users', 'unblock_users']
 
     @admin.action(description='🚫 Заблокировать пользователей')
     def block_users(self, request, queryset):
-        """Установить is_active = False."""
         updated = queryset.update(is_active=False)
         self.message_user(request, f'Заблокировано: {updated} пользователей')
 
     @admin.action(description='✅ Разблокировать пользователей')
     def unblock_users(self, request, queryset):
-        """Установить is_active = True."""
         updated = queryset.update(is_active=True)
         self.message_user(request, f'Разблокировано: {updated} пользователей')
 
+    class Media:
+        js = ('users/js/admin_phone_mask.js',)
 
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):

@@ -11,7 +11,6 @@ from .views import (
     FavoritesView, CartView, ViewedView, SupportView,
     OrganizationListView, OrganizationCreateView,
     OrganizationUpdateView, OrganizationDeleteView, OrganizationSetDefaultView,
-    account_delete,
     organization_unset_default,
     favorite_add, favorite_remove,
     stock_notification_add, stock_notification_remove, stock_notification_remove_by_product,
@@ -39,9 +38,6 @@ urlpatterns = [
 
     # Смена пароля
     path('password/change/', MyPasswordChangeView.as_view(), name='password_change'),
-
-    # Удаление аккаунта
-    path('account/delete/', account_delete, name='account_delete'),
 
     # Разделы кабинета
     path('orders/', OrdersView.as_view(), name='orders'),

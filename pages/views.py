@@ -13,6 +13,10 @@ class PageDetailView(DetailView):
     def get_queryset(self):
         return Page.objects.filter(is_published=True)
 
+    def get_template_names(self):
+        if self.object.slug == 'contacts':
+            return ['pages/contacts.html']
+        return [self.template_name]
 
 class NewsListView(ListView):
     """Список новостей."""

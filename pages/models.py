@@ -30,7 +30,6 @@ class Page(models.Model):
             "TableHeader": True,
             "TableCell": True,
             "History": True,  # Кнопки Отменить / Повторить
-            "HTML": True,  # Кнопка редактирования HTML-кода
         },
         sanitize=True,
     )

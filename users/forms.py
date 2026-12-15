@@ -10,7 +10,7 @@ from .models import User, Organization, Favorite, StockNotification, PriceReques
 
 class CustomUserCreationForm(UserCreationForm):
     """Форма регистрации без username: email, phone, согласие на ПД."""
-    email = forms.EmailField(required=True, label='Email')
+    email = forms.EmailField(required=True, max_length=150, label='Email')
     phone = forms.CharField(max_length=20, required=False, label='Телефон')
 
     agree_to_terms = forms.BooleanField(
@@ -27,6 +27,8 @@ class CustomUserCreationForm(UserCreationForm):
 
     def clean_email(self):
         email = self.cleaned_data.get('email', '').strip().lower()
+        if len(email) > 150:
+            raise forms.ValidationError('Email слишком длинный (максимум 150 символов).')
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует')
         return email
@@ -43,8 +45,39 @@ class CustomUserCreationForm(UserCreationForm):
         return user
 
 
+# class EmailLoginForm(forms.Form):
+#     email = forms.EmailField(label='Email')
+#     password = forms.CharField(label='Пароль', widget=forms.PasswordInput)
+#
+#     def __init__(self, request=None, *args, **kwargs):
+#         self.request = request
+#         self.user_cache = None
+#         super().__init__(*args, **kwargs)
+#
+#     def clean(self):
+#         email = self.cleaned_data.get('email', '').strip()
+#         password = self.cleaned_data.get('password')
+#
+#         if email and password:
+#             # Находим пользователя по email (даже если он регистрировался давно со старым username)
+#             user_obj = User.objects.filter(email__iexact=email).first()
+#             if user_obj:
+#                 self.user_cache = authenticate(
+#                     self.request,
+#                     username=user_obj.username,
+#                     password=password
+#                 )
+#
+#             if self.user_cache is None:
+#                 raise forms.ValidationError('Неправильный email или пароль.')
+#             elif not self.user_cache.is_active:
+#                 raise forms.ValidationError('Этот аккаунт заблокирован.')
+#
+#         return self.cleaned_data
+#
+#     def get_user(self):
+#         return self.user_cache
 class EmailLoginForm(forms.Form):
-    """Форма входа только по Email и паролю (пускает и старых, и новых пользователей)."""
     email = forms.EmailField(label='Email')
     password = forms.CharField(label='Пароль', widget=forms.PasswordInput)
 
@@ -54,29 +87,22 @@ class EmailLoginForm(forms.Form):
         super().__init__(*args, **kwargs)
 
     def clean(self):
-        email = self.cleaned_data.get('email', '').strip()
+        email = (self.cleaned_data.get('email') or '').strip()
         password = self.cleaned_data.get('password')
 
         if email and password:
-            # Находим пользователя по email (даже если он регистрировался давно со старым username)
-            user_obj = User.objects.filter(email__iexact=email).first()
-            if user_obj:
-                self.user_cache = authenticate(
-                    self.request,
-                    username=user_obj.username,
-                    password=password
-                )
-
+            self.user_cache = authenticate(
+                self.request,
+                username=email,
+                password=password,
+            )
             if self.user_cache is None:
                 raise forms.ValidationError('Неправильный email или пароль.')
-            elif not self.user_cache.is_active:
-                raise forms.ValidationError('Этот аккаунт заблокирован.')
 
         return self.cleaned_data
 
     def get_user(self):
         return self.user_cache
-
 
 class UserProfileForm(forms.ModelForm):
     first_name = forms.CharField(

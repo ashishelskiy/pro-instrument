@@ -7,7 +7,6 @@ import os
 import httpx
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
@@ -278,15 +277,6 @@ class RegisterView(CreateView):
 
         return response
 
-@require_POST
-def account_delete(request):
-    user = request.user
-    logout(request)
-    user.delete()
-    messages.success(request, 'Аккаунт удалён.')
-    return redirect('home')
-
-
 # ============================================================
 # ОРГАНИЗАЦИИ
 # ============================================================
@@ -384,6 +374,7 @@ class OrganizationSetDefaultView(LoginRequiredMixin, View):
         return redirect(_safe_referer(request))
 
 
+@login_required
 @require_POST
 def organization_unset_default(request):
     """Сбрасывает основную организацию — заказ от физлица."""
@@ -404,7 +395,7 @@ def favorite_add(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     Favorite.objects.get_or_create(user=request.user, product=product)
     messages.success(request, f'«{product.name}» добавлен в избранное')
-    return redirect(request.META.get('HTTP_REFERER', 'catalog:index'))
+    return redirect(_safe_referer(request, 'catalog:index'))
 
 
 @login_required
@@ -413,7 +404,7 @@ def favorite_remove(request, product_id):
     """Удалить товар из избранного."""
     Favorite.objects.filter(user=request.user, product_id=product_id).delete()
     messages.success(request, 'Товар удалён из избранного')
-    return redirect(request.META.get('HTTP_REFERER', 'users:favorites'))
+    return redirect(_safe_referer(request, 'users:favorites'))
 
 
 # ============================================================
@@ -444,7 +435,7 @@ def stock_notification_add(request, product_id):
     else:
         messages.error(request, 'Проверьте правильность email')
 
-    return redirect(request.META.get('HTTP_REFERER', 'catalog:index'))
+    return redirect(_safe_referer(request, 'catalog:index'))
 
 
 @login_required
@@ -468,7 +459,7 @@ def stock_notification_remove_by_product(request, product_id):
         user=request.user, product_id=product_id
     ).delete()
     messages.success(request, 'Вы отписаны от уведомления')
-    return redirect(request.META.get('HTTP_REFERER', 'catalog:index'))
+    return redirect(_safe_referer(request, 'catalog:index'))
 
 
 class StockNotificationsView(LoginRequiredMixin, TemplateView):
@@ -646,7 +637,7 @@ def comparison_add(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     Comparison.objects.get_or_create(user=request.user, product=product)
     messages.success(request, f'«{product.name}» добавлен в сравнение')
-    return redirect(request.META.get('HTTP_REFERER', 'catalog:index'))
+    return redirect(_safe_referer(request, 'catalog:index'))
 
 
 @login_required
@@ -655,7 +646,7 @@ def comparison_remove(request, product_id):
     """Удалить товар из сравнения."""
     Comparison.objects.filter(user=request.user, product_id=product_id).delete()
     messages.success(request, 'Товар удалён из сравнения')
-    return redirect(request.META.get('HTTP_REFERER', 'users:comparison'))
+    return redirect(_safe_referer(request, 'users:comparison'))
 
 
 @login_required

@@ -4,6 +4,9 @@ import uuid
 from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.functions import Lower
+from django.db.models import UniqueConstraint
+
 
 def price_request_upload_to(instance, filename):
     """Куда класть вложение заявки:
@@ -16,7 +19,7 @@ def price_request_upload_to(instance, filename):
 
 
 class User(AbstractUser):
-    email = models.EmailField('Email', unique=True)
+    email = models.EmailField('Email', max_length=150, unique=True)
     phone = models.CharField(max_length=20, blank=True, null=True, verbose_name='Телефон')
 
     GENDER_CHOICES = (
@@ -66,9 +69,21 @@ class User(AbstractUser):
             return f'ИНН {org.inn}'
         return ''
 
+    def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
+            if self.username and self.username.lower() == self.email:
+                self.username = self.email[:150]
+            elif not self.username:
+                self.username = self.email[:150]
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = 'Пользователь'
         verbose_name_plural = 'Пользователи'
+        constraints = [
+            UniqueConstraint(Lower('email'), name='uniq_user_email_ci'),
+        ]
 
 
 class Organization(models.Model):
