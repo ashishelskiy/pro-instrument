@@ -1527,6 +1527,10 @@ main {
 
 /* Смартфоны */
 @media (max-width: 768px) {
+    #bannerCarousel {
+        margin-left: -12px;
+        margin-right: -12px;
+    }
     #bannerCarousel .carousel-caption {
         padding: 10px 14px;
     }

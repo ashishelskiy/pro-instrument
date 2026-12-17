@@ -22,7 +22,7 @@
             padding: 8px !important;
         }
         .brands-slider {
-            margin-left: -12px !important;
+            margin-left: -24px !important;
             margin-right: -12px !important;
         }
         .brandsSwiper {
@@ -90,11 +90,11 @@
 {% if categories %}
 <div class="d-md-none mb-2">
     <div class="d-flex gap-2 overflow-x-auto"
-     style="margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+     style="margin-left: -24px; margin-right: -12px; padding-left: 12px; padding-right: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
         {% for category in categories %}
             <a href="{% url 'catalog:category_detail' category.slug %}"
                class="text-decoration-none text-dark rounded-3 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0 p-2"
-               style="width: 108px; height: 86px; background-color: #f5f6f8;">
+               style="width: 100px; height: 86px; background-color: #f5f6f8;">
                 {% if category.image %}
                     <img src="{{ category.image.url }}"
                          alt=""
