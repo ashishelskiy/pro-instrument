@@ -1083,7 +1083,11 @@
          <header class="page-header">
             <div class="header content container">
                 <a class="navbar-brand" href="{% url 'catalog:index' %}" style="display: flex; align-items: center; padding: 0; margin: 10px 0 0 0; flex-shrink: 0;">
-                    <img src="{% static 'images/logo.svg' %}" alt="ПРО-Инструмент" style="width: 100%; max-width: 250px; height: auto; display: block;">
+<!--                    <img src="{% static 'images/logo_ny.png' %}" alt="ПРО-Инструмент" style="width: 100%; max-width: 250px; height: auto; display: block;">-->
+<img src="{% static 'images/logo_ny.png' %}"
+     alt="ПРО-Инструмент"
+     style="width: 100%; max-width: 250px; height: auto; display: block; margin-top: -6px;">
+
                 </a>
                 <div class="flex-grow-1 d-flex align-items-center gap-2" id="navbarNav">
             <div class="header-search flex-grow-1" id="headerSearch" data-suggest-url="{% url 'catalog:suggest' %}">
