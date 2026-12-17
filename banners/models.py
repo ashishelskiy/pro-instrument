@@ -111,7 +111,9 @@ class Banner(models.Model):
             return self.category.get_absolute_url()
         if self.product_id:
             return self.product.get_absolute_url()
-        return self.link or '#'
+        if self.link:
+            return self.link
+        return reverse('banners:detail', kwargs={'pk': self.pk})
 
     def get_click_url(self):
         """URL-обёртка, которая считает клик и редиректит на get_link()."""

@@ -6,4 +6,5 @@ app_name = 'banners'
 
 urlpatterns = [
     path('click/<int:pk>/', views.banner_click, name='click'),
+    path('<int:pk>/', views.banner_detail, name='detail'),
 ]

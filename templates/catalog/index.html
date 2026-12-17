@@ -210,14 +210,13 @@
                                 <a href="{{ banner.get_click_url }}">
                                     <img src="{{ banner.image.url }}" class="d-block w-100" alt="{{ banner.title }}">
                                 </a>
-                                {% if banner.title or banner.description %}
+                                {% if banner.title %}
                                 <div class="carousel-caption">
-                                    {% if banner.title %}<h5>{{ banner.title }}</h5>{% endif %}
-                                    {% if banner.description %}<p class="d-none d-md-block">{{ banner.description }}</p>{% endif %}
+                                    <h5>{{ banner.title }}</h5>
                                 </div>
                                 {% endif %}
                             </div>
-                            {% endfor %}
+                        {% endfor %}
                     </div>
                     <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
